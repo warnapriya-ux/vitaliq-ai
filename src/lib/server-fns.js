@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { profileSummary as buildProfileSummary } from "@/lib/health";
+import { profileSummary as buildProfileSummary, recentSummary as buildRecentSummary } from "@/lib/health";
 import { fillGalleryItems, galleryCandidates, galleryLines, resolveGalleryItems } from "@/lib/catalogPlan";
 
 const planSchema = {
@@ -302,4 +302,84 @@ Return JSON:
         file_urls: data.frameUrls,
         response_json_schema: formSchema,
       });
+  });
+
+const reviewSchema = {
+  type: "object",
+  properties: {
+    headline: { type: "string" },
+    message: { type: "string" },
+    focus: { type: "string" },
+    actions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { label: { type: "string" }, detail: { type: "string" } },
+        required: ["label", "detail"],
+      },
+    },
+  },
+  required: ["headline", "message", "focus", "actions"],
+};
+
+// The coach reads the member's own records on the server, so its feedback is
+// always about what they actually logged today and across the last two weeks.
+export const coachReview = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base = context.getBase44();
+    const user = context.user;
+
+    const profilePage = await base.entities.HealthProfile.filter(
+      { email: user.email },
+      { sort: "-created_date", limit: 1 },
+    );
+    const profile = profilePage.items?.[0] ?? null;
+    if (!profile) return null;
+
+    const [logPage, measurePage, dietPage, workoutPage, sessionPage] = await Promise.all([
+      base.entities.DailyLog.filter({ profile_id: profile.id }, { sort: "-log_date", limit: 14 }),
+      base.entities.Measurement.filter({ profile_id: profile.id }, { sort: "-measured_on", limit: 2 }),
+      base.entities.Plan.filter({ client_id: user.id, kind: "diet" }, { sort: "-created_date", limit: 1 }),
+      base.entities.Plan.filter({ client_id: user.id, kind: "workout" }, { sort: "-created_date", limit: 1 }),
+      base.entities.TrainerSession.list({ sort: "-created_date", limit: 3 }),
+    ]);
+
+    const logs = logPage.items ?? [];
+    const today = new Date().toISOString().slice(0, 10);
+    const todayLog = logs.find((log) => log.log_date === today) ?? null;
+    const diet = dietPage.items?.[0] ?? null;
+    const workout = workoutPage.items?.[0] ?? null;
+    const sessions = sessionPage.items ?? [];
+
+    const prompt = `You are VITALIQ Coach, the personal AI health coach inside a wellness platform.
+${SAFETY}
+
+Client profile:
+${buildProfileSummary(profile, measurePage.items?.[0])}
+
+Today (${today}):
+${todayLog ? buildRecentSummary([todayLog]) : "Nothing logged yet today."}
+
+Last 14 days:
+${buildRecentSummary(logs) || "No logs in the last two weeks."}
+
+Current plans:
+Diet: ${diet ? `${diet.title} (${diet.calories_target ?? "no"} kcal target)` : "none yet"}
+Workout: ${workout ? workout.title : "none yet"}
+
+Recent AI form reviews:
+${sessions.length ? sessions.map((s) => `${s.detected_exercise || s.exercise}: ${s.form_score ?? "?"}/100`).join(", ") : "none"}
+
+Write a check-in for right now, in the client's own numbers. Return JSON:
+- "headline": at most 6 words, specific to today.
+- "message": two sentences, under 70 words, quoting the actual steps, water, sleep and workout values you were given.
+- "focus": one sentence naming the single most useful thing to do in the next few hours.
+- "actions": two or three items, each with a short "label" (3 to 4 words) and a one-line "detail".
+If today has nothing logged, encourage one small first log and keep it light. Never diagnose or prescribe.`;
+
+    return context.getBase44().asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: reviewSchema,
+    });
   });

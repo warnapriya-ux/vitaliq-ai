@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Send, ShieldCheck } from "lucide-react";
@@ -6,8 +6,9 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageTitle from "@/components/vitaliq/PageTitle";
 import PullToRefresh from "@/components/vitaliq/PullToRefresh";
+import CoachCheckIn from "@/components/coach/CoachCheckIn";
 import { useVitaliq } from "@/hooks/useVitaliq";
-import { askCoach as askCoachFn } from "@/lib/server-fns";
+import { askCoach as askCoachFn, coachReview as coachReviewFn } from "@/lib/server-fns";
 import { profileSummary, recentSummary } from "@/lib/health";
 
 export const Route = createFileRoute("/_authed/_app/coach")({
@@ -22,12 +23,33 @@ const PROMPTS = [
 ];
 
 function CoachPage() {
-  const { profile, measurements, logs, user, reload } = useVitaliq();
+  const { loading, profile, measurements, logs, today, user, reload } = useVitaliq();
   const askCoach = useServerFn(askCoachFn);
+  const coachReview = useServerFn(coachReviewFn);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [review, setReview] = useState(null);
+  const [reviewing, setReviewing] = useState(true);
   const endRef = useRef(null);
+
+  // The check-in is rebuilt whenever the member's latest log changes, so the
+  // feedback always reflects what they just recorded today.
+  const loadReview = useCallback(async () => {
+    setReviewing(true);
+    try {
+      setReview(await coachReview());
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setReviewing(false);
+    }
+  }, [coachReview]);
+
+  useEffect(() => {
+    if (loading) return;
+    loadReview();
+  }, [loading, today?.updated_date, loadReview]);
 
   useEffect(() => {
     base44.entities.CoachMessage.list({ sort: "created_date", limit: 40 })
@@ -68,6 +90,8 @@ function CoachPage() {
     <PullToRefresh onRefresh={reload} light>
       <div className="space-y-4 pb-24">
         <PageTitle eyebrow="Your coach" title="VITALIQ Coach" subtitle="Always on, always reading your latest logs." />
+
+        <CoachCheckIn review={review} loading={reviewing} onRefresh={loadReview} />
 
         <div className="flex items-start gap-2.5 rounded-3xl bg-emerald-50 p-4 ring-1 ring-emerald-100">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-emerald-600">
