@@ -2,17 +2,27 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV } from "@/components/vitaliq/nav";
+import { cn } from "@/lib/utils";
 
 const isTab = (tab, pathname) =>
   tab === "/" ? pathname === "/" : pathname === tab || pathname.startsWith(`${tab}/`);
 
+// The home and gallery screens use the light design language of the reference.
+const isLightScreen = (pathname) => pathname === "/" || pathname.startsWith("/gallery");
+
 function Dock({ pathname }) {
   const navigate = useNavigate();
+  const light = isLightScreen(pathname);
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:absolute lg:inset-x-auto lg:inset-y-auto lg:bottom-0 lg:left-0 lg:right-0 lg:pb-4">
       <nav
-        className="flex w-full max-w-[398px] items-center justify-between rounded-[24px] border border-white/10 bg-[#080d16]/92 px-1 py-1.5 backdrop-blur-2xl"
+        className={cn(
+          "flex w-full max-w-[398px] items-center justify-between rounded-[24px] px-1 py-1.5 backdrop-blur-2xl",
+          light
+            ? "border border-slate-200/70 bg-white/95 shadow-[0_18px_44px_-26px_rgba(15,23,42,0.5)]"
+            : "border border-white/10 bg-[#080d16]/92",
+        )}
       >
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link
@@ -27,8 +37,11 @@ function Dock({ pathname }) {
               if (pathname !== to) navigate({ to });
               else window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-white/60 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-            activeProps={{ className: "text-cyan-300 bg-cyan-400/10" }}
+            className={cn(
+              "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 transition focus-visible:outline-none focus-visible:ring-2",
+              light ? "text-slate-400 focus-visible:ring-emerald-500/60" : "text-white/60 focus-visible:ring-cyan-400/60",
+            )}
+            activeProps={{ className: light ? "text-emerald-600 bg-emerald-50" : "text-cyan-300 bg-cyan-400/10" }}
           >
             <Icon className="h-5 w-5" />
             <span className="text-center text-[12px] font-medium leading-[1.15] tracking-tight">{label}</span>
@@ -41,6 +54,7 @@ function Dock({ pathname }) {
 
 export default function AppShell({ children }) {
   const { pathname } = useLocation();
+  const light = isLightScreen(pathname);
   const positions = useRef(new Map());
   const lastRoute = useRef(new Map());
   const scroller = useRef(null);
@@ -73,7 +87,14 @@ export default function AppShell({ children }) {
 
   return (
     <div className="min-h-screen pt-[env(safe-area-inset-top)] lg:flex lg:min-h-screen lg:items-center lg:justify-center lg:px-6 lg:py-8">
-      <div className="dark app-canvas relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col lg:bg-none sm:border-x sm:border-white/[0.06] lg:h-[calc(100vh-4rem)] lg:max-h-[900px] lg:min-h-0 lg:w-[404px] lg:overflow-hidden lg:rounded-[42px] lg:border lg:border-white/15 lg:bg-[#070c15] lg:shadow-[0_50px_140px_-50px_rgba(0,240,255,0.45)]">
+      <div
+        className={cn(
+          "relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col lg:h-[calc(100vh-4rem)] lg:max-h-[900px] lg:min-h-0 lg:w-[404px] lg:overflow-hidden lg:rounded-[42px] lg:border",
+          light
+            ? "bg-slate-50 sm:border-x sm:border-slate-200 lg:border-slate-200 lg:shadow-[0_50px_140px_-60px_rgba(15,23,42,0.45)]"
+            : "dark app-canvas lg:bg-none sm:border-x sm:border-white/[0.06] lg:border-white/15 lg:bg-[#070c15] lg:shadow-[0_50px_140px_-50px_rgba(0,240,255,0.45)]",
+        )}
+      >
         <div ref={scroller} className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto no-scrollbar">
           <main className="flex-1 px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-5 lg:pb-28">
             <AnimatePresence mode="wait" initial={false}>

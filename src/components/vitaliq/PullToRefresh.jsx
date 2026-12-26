@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowDown, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const THRESHOLD = 70;
 
@@ -14,7 +15,7 @@ function scrollParent(node) {
   return null;
 }
 
-export default function PullToRefresh({ onRefresh, children }) {
+export default function PullToRefresh({ onRefresh, children, light = false }) {
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
   const startY = useRef(null);
@@ -66,11 +67,14 @@ export default function PullToRefresh({ onRefresh, children }) {
   return (
     <div ref={rootRef} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
       <div
-        className="flex items-center justify-center gap-1.5 overflow-hidden text-[12px] text-white/60"
+        className={cn(
+          "flex items-center justify-center gap-1.5 overflow-hidden text-[12px]",
+          light ? "text-slate-500" : "text-white/60",
+        )}
         style={{ height: `${pull}px` }}
       >
         {busy ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />
+          <Loader2 className={cn("h-3.5 w-3.5 animate-spin", light ? "text-emerald-600" : "text-cyan-300")} />
         ) : (
           <ArrowDown
             className="h-3.5 w-3.5 transition-transform"

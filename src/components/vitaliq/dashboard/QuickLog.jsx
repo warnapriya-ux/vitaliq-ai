@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
-import GlassCard from "@/components/vitaliq/GlassCard";
 import { todayISO } from "@/lib/health";
 
 const INPUT =
-  "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-2.5 text-sm text-white placeholder:text-white/45 focus:border-cyan-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60";
+  "h-11 w-full rounded-xl border-0 bg-slate-50 px-2.5 text-[13px] text-slate-900 ring-1 ring-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500";
 
 export default function QuickLog({ profile, today, onSaved }) {
   const [form, setForm] = useState({
@@ -50,26 +49,26 @@ export default function QuickLog({ profile, today, onSaved }) {
   }
 
   return (
-    <GlassCard>
+    <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
       <div className="flex items-center justify-between">
-        <p className="font-heading text-sm font-semibold text-white">Today's check-in</p>
-        <span className="text-[12px] uppercase tracking-wider text-white/60">{todayISO()}</span>
+        <p className="font-heading text-[13px] font-bold text-slate-900">Today's check-in</p>
+        <span className="text-[11px] text-slate-400">{todayISO()}</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="space-y-1">
-          <span className="text-[12px] uppercase tracking-wider text-white/60">Steps</span>
+          <span className="text-[11px] font-medium text-slate-500">Steps</span>
           <input className={INPUT} type="number" value={form.steps} onChange={set("steps")} placeholder="0" />
         </label>
         <label className="space-y-1">
-          <span className="text-[12px] uppercase tracking-wider text-white/60">Water (L)</span>
+          <span className="text-[11px] font-medium text-slate-500">Water (L)</span>
           <input className={INPUT} type="number" step="0.25" value={form.water_l} onChange={set("water_l")} placeholder="0" />
         </label>
         <label className="space-y-1">
-          <span className="text-[12px] uppercase tracking-wider text-white/60">Sleep (h)</span>
+          <span className="text-[11px] font-medium text-slate-500">Sleep (h)</span>
           <input className={INPUT} type="number" step="0.5" value={form.sleep_hours} onChange={set("sleep_hours")} placeholder="0" />
         </label>
         <label className="space-y-1">
-          <span className="text-[12px] uppercase tracking-wider text-white/60">Calories</span>
+          <span className="text-[11px] font-medium text-slate-500">Calories</span>
           <input className={INPUT} type="number" value={form.calories_in} onChange={set("calories_in")} placeholder="0" />
         </label>
       </div>
@@ -77,10 +76,10 @@ export default function QuickLog({ profile, today, onSaved }) {
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] py-2 text-[12px] font-semibold text-white/80 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 disabled:opacity-50"
+        className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-emerald-500 py-2 text-[12px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-50"
       >
         {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Save today's numbers
       </button>
-    </GlassCard>
+    </section>
   );
 }
