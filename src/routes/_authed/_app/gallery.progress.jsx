@@ -5,7 +5,9 @@ import GalleryTopBar from "@/components/gallery/GalleryTopBar";
 import GalleryTabs from "@/components/gallery/GalleryTabs";
 import ProgressStats from "@/components/gallery/progress/ProgressStats";
 import WeekBars from "@/components/gallery/progress/WeekBars";
+import ActivityTrend from "@/components/gallery/progress/ActivityTrend";
 import FormReviews from "@/components/gallery/progress/FormReviews";
+import WeightBodyFatChart from "@/components/vitaliq/WeightBodyFatChart";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { shiftISO, todayISO } from "@/lib/health";
 
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/_authed/_app/gallery/progress")({
 });
 
 const WEEK = 7;
+const TREND = 14;
 
 // Consecutive training days, counting back from today (or yesterday if today is still open).
 function streakOf(byDay) {
@@ -35,7 +38,7 @@ function streakOf(byDay) {
 }
 
 function ProgressScreen() {
-  const { loading, logs } = useVitaliq();
+  const { loading, logs, measurements } = useVitaliq();
   const [sessions, setSessions] = useState([]);
 
   useEffect(() => {
@@ -51,6 +54,11 @@ function ProgressScreen() {
   const byDay = Object.fromEntries(logs.map((log) => [log.log_date, log]));
   const days = Array.from({ length: WEEK }, (_, index) => {
     const day = shiftISO(-(WEEK - 1 - index));
+    return { day, log: byDay[day] ?? null };
+  });
+
+  const trendDays = Array.from({ length: TREND }, (_, index) => {
+    const day = shiftISO(-(TREND - 1 - index));
     return { day, log: byDay[day] ?? null };
   });
 
@@ -76,6 +84,8 @@ function ProgressScreen() {
         <>
           <ProgressStats workouts={workouts} streak={streakOf(byDay)} formScore={formScore} />
           <WeekBars days={days} total={burned} />
+          <WeightBodyFatChart measurements={measurements} />
+          <ActivityTrend days={trendDays} />
           <FormReviews sessions={sessions} />
         </>
       )}
