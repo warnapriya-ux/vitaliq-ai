@@ -14,18 +14,20 @@ export default function SubPageHeader({ title, subtitle, to = "/" }) {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-3">
       <button
         type="button"
         onClick={goBack}
         aria-label="Go back"
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 active:scale-95"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-900/5 shadow-sm transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95"
       >
         <ArrowLeft className="h-5 w-5" />
       </button>
       <div className="min-w-0">
-        {subtitle && <p className="text-[12px] uppercase tracking-[0.2em] text-white/60">{subtitle}</p>}
-        <h1 className="truncate font-heading text-[19px] font-semibold tracking-tight text-white">{title}</h1>
+        {subtitle && (
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-600">{subtitle}</p>
+        )}
+        <h1 className="truncate font-heading text-[19px] font-bold tracking-tight text-slate-900">{title}</h1>
       </div>
     </div>
   );

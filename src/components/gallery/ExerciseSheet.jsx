@@ -46,7 +46,7 @@ export default function ExerciseSheet({ exercise, videoUrl, open, onOpenChange, 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-3xl border-0 bg-white p-0 text-slate-900 [&>button]:text-white [&>button]:opacity-100">
-        <div className="light-native relative aspect-video w-full bg-slate-900">
+        <div className="relative aspect-video w-full bg-slate-900">
           {src ? (
             <video src={src} className="h-full w-full object-cover" autoPlay muted loop playsInline controls />
           ) : (
@@ -64,7 +64,7 @@ export default function ExerciseSheet({ exercise, videoUrl, open, onOpenChange, 
                   <button
                     type="button"
                     onClick={handleGenerate}
-                    className="light-native mt-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-500 px-4 text-[12px] font-semibold text-white"
+                    className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-emerald-500 px-4 text-[12px] font-semibold text-white"
                   >
                     <Play className="h-3 w-3 fill-white" /> Generate AI video
                   </button>

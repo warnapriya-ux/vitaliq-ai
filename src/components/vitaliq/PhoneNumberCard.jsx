@@ -62,19 +62,19 @@ export default function PhoneNumberCard() {
   }
 
   const buttonClass =
-    "flex min-h-[44px] w-full items-center justify-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-60";
+    "flex min-h-[44px] w-full items-center justify-center rounded-full bg-emerald-500 px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60";
 
   return (
     <GlassCard>
-      <p className="flex items-center gap-1.5 font-heading text-sm font-semibold text-white">
-        <Smartphone className="h-3.5 w-3.5 text-cyan-300" /> Mobile sign-in
+      <p className="flex items-center gap-1.5 font-heading text-[15px] font-bold text-slate-900">
+        <Smartphone className="h-4 w-4 text-emerald-600" /> Mobile sign-in
       </p>
 
       {link && !editing ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-2.5">
           <div>
-            <p className="text-[12.5px] text-white/80">{link.phone}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[10.5px] text-emerald-300">
+            <p className="text-[13px] text-slate-900">{link.phone}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-emerald-600">
               <BadgeCheck className="h-3 w-3" /> Verified
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function PhoneNumberCard() {
               setEditing(true);
               setPhone(link.phone);
             }}
-            className="min-h-[36px] rounded-full border border-white/10 px-3 text-[11px] text-white/60"
+            className="min-h-[36px] rounded-full bg-white px-3 text-[11.5px] font-semibold text-slate-600 ring-1 ring-slate-200"
           >
             Change
           </button>
@@ -115,7 +115,7 @@ export default function PhoneNumberCard() {
           <button type="submit" disabled={busy} className={buttonClass}>
             {busy ? "Please wait..." : challenge ? "Verify number" : "Send code"}
           </button>
-          <p className="text-[11px] leading-relaxed text-white/40">
+          <p className="text-[11.5px] leading-relaxed text-slate-500">
             The code goes to your account email. Once verified you can log in with this number and
             your password.
           </p>

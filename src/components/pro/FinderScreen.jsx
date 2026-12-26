@@ -93,12 +93,12 @@ export default function FinderScreen({ track }) {
 
       <div className="space-y-2.5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search name, city or specialisation"
-            className="h-11 w-full rounded-xl border border-white/10 bg-[#0b1220] pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:border-cyan-400/60 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
           />
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -119,13 +119,13 @@ export default function FinderScreen({ track }) {
 
       {loading ? (
         <div className="space-y-3">
-          <div className="h-44 animate-pulse rounded-[24px] bg-white/5" />
-          <div className="h-44 animate-pulse rounded-[24px] bg-white/5" />
+          <div className="h-44 animate-pulse rounded-3xl bg-white ring-1 ring-slate-900/5" />
+          <div className="h-44 animate-pulse rounded-3xl bg-white ring-1 ring-slate-900/5" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6 text-center">
-          <p className="font-heading text-sm font-semibold text-white">No {config.plural.toLowerCase()} match yet</p>
-          <p className="mt-1 text-xs text-white/40">
+        <div className="rounded-3xl bg-white p-6 text-center ring-1 ring-slate-900/5">
+          <p className="font-heading text-[14px] font-bold text-slate-900">No {config.plural.toLowerCase()} match yet</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-slate-500">
             Try a different filter. New professionals appear here once their verification is complete.
           </p>
         </div>
@@ -144,35 +144,31 @@ export default function FinderScreen({ track }) {
       )}
 
       <Dialog open={!!target} onOpenChange={(open) => !open && setTarget(null)}>
-        <DialogContent className="max-w-md border-white/10 bg-[#080d16]">
+        <DialogContent className="max-w-md border-slate-200 bg-white">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base text-white">Request {target?.name}</DialogTitle>
+            <DialogTitle className="font-heading text-[16px] font-bold text-slate-900">Request {target?.name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-[11px] text-white/50">Your goal</Label>
+              <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Your goal</Label>
               <Input
                 value={goal}
                 onChange={(event) => setGoal(event.target.value)}
                 placeholder={track === "gym" ? "Lose 6 kg and build strength" : "Lower cholesterol with better meals"}
-                className="border-white/10 bg-[#0b1220] text-white"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] text-white/50">Anything they should know?</Label>
-              <Textarea
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                rows={3}
-                className="border-white/10 bg-[#0b1220] text-white"
-              />
+              <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                Anything they should know?
+              </Label>
+              <Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} />
             </div>
-            <label className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-white/55">
+            <label className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-[11.5px] leading-relaxed text-slate-600 ring-1 ring-slate-100">
               <input
                 type="checkbox"
                 checked={consent}
                 onChange={(event) => setConsent(event.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-cyan-400"
+                className="mt-0.5 h-4 w-4 accent-emerald-500"
               />
               <span>
                 I consent to sharing my health profile, measurements and activity with this {config.short.toLowerCase()} so they
@@ -182,7 +178,7 @@ export default function FinderScreen({ track }) {
             <Button
               onClick={submit}
               disabled={saving}
-              className="h-11 w-full rounded-xl bg-cyan-400 text-sm font-semibold text-slate-950 hover:bg-cyan-300"
+              className="h-11 w-full rounded-full bg-emerald-500 text-[13.5px] font-semibold text-white hover:bg-emerald-600"
             >
               {saving ? "Sending…" : "Send request"}
             </Button>

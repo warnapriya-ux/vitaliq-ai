@@ -13,7 +13,7 @@ function Chip({ active, children, onClick }) {
       type="button"
       onClick={onClick}
       className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-medium transition ${
-        active ? "bg-cyan-400 text-slate-950" : "border border-white/10 bg-white/[0.03] text-white/55"
+        active ? "bg-emerald-500 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200"
       }`}
     >
       {children}
@@ -60,7 +60,7 @@ export default function VirtualGym({ user }) {
       <SubPageHeader title="Virtual gym" subtitle={link ? link.instructor_name : "Exercise library"} />
 
       {!link && (
-        <p className="text-[11px] leading-relaxed text-white/40">
+        <p className="text-[12px] leading-relaxed text-slate-500">
           Connect a gym instructor to unlock their private programme library.
         </p>
       )}
@@ -79,11 +79,11 @@ export default function VirtualGym({ user }) {
       </div>
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-[26px] bg-white/5" />
+        <div className="h-40 animate-pulse rounded-3xl bg-white ring-1 ring-slate-900/5" />
       ) : filtered.length === 0 ? (
         <GlassCard className="text-center">
-          <p className="font-heading text-sm font-semibold text-white">No videos here yet</p>
-          <p className="mt-1 text-xs text-white/40">Your instructor's uploads appear in this library.</p>
+          <p className="font-heading text-[14px] font-bold text-slate-900">No videos here yet</p>
+          <p className="mt-1 text-[12px] text-slate-500">Your instructor's uploads appear in this library.</p>
         </GlassCard>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -91,20 +91,20 @@ export default function VirtualGym({ user }) {
             <button
               key={video.id}
               onClick={() => play(video)}
-              className="rounded-[22px] border border-white/10 bg-white/[0.035] p-3.5 text-left transition hover:border-white/20"
+              className="rounded-3xl bg-white p-3.5 text-left ring-1 ring-slate-900/5 transition active:scale-[0.99]"
             >
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-400/12 text-cyan-300">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
                   <Play className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[12px] font-medium text-white/85">{video.title}</p>
-                  <p className="text-[10px] text-white/35">
+                  <p className="truncate text-[12.5px] font-semibold text-slate-900">{video.title}</p>
+                  <p className="text-[10.5px] text-slate-500">
                     {video.category} · {video.level} · {video.instructor_name}
                   </p>
                 </div>
               </div>
-              {video.description && <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-white/45">{video.description}</p>}
+              {video.description && <p className="mt-2 line-clamp-2 text-[11.5px] leading-relaxed text-slate-500">{video.description}</p>}
             </button>
           ))}
         </div>

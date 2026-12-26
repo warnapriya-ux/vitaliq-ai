@@ -59,45 +59,45 @@ export default function ManualRepCounter({ exerciseId, voice }) {
 
   return (
     <GlassCard>
-      <p className="text-[10px] uppercase tracking-[0.22em] text-white/35">Manual coach mode</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">Manual coach mode</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-slate-500">
         Pose tracking is unavailable on this device. Tap each rep and the voice coach keeps cuing you.
       </p>
 
       <div className="mt-3 flex items-center justify-between">
         <div>
-          <p className="font-heading text-2xl font-semibold text-white">{reps}</p>
-          <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">reps</p>
+          <p className="font-heading text-[24px] font-bold leading-none text-slate-900">{reps}</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">reps</p>
         </div>
         <div className="text-right">
-          <p className="font-heading text-2xl font-semibold text-white">{seconds}s</p>
-          <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">time</p>
+          <p className="font-heading text-[24px] font-bold leading-none text-slate-900">{seconds}s</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">time</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={addRep}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-300/40 bg-cyan-400/15 py-4 text-[12px] font-semibold text-cyan-100 active:scale-[0.99]"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-4 text-[13px] font-semibold text-white shadow-sm transition active:scale-[0.99]"
       >
         <Plus className="h-4 w-4" /> Count a rep
       </button>
 
       <div className="mt-3 flex items-center justify-between gap-3">
-        <span className="text-[10px] text-white/40">
+        <span className="text-[11px] text-slate-500">
           {saved === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
           {saved === "saved" && (
-            <span className="flex items-center gap-1 text-emerald-300">
+            <span className="flex items-center gap-1 text-emerald-600">
               <Check className="h-3 w-3" /> Saved
             </span>
           )}
-          {saved === "error" && <span className="text-rose-300">Could not save</span>}
+          {saved === "error" && <span className="text-rose-600">Could not save</span>}
         </span>
         <button
           type="button"
           onClick={save}
           disabled={!reps || saved === "saving"}
-          className="flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] text-white/70 disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-700 disabled:opacity-40"
         >
           <Save className="h-3 w-3" /> Save session
         </button>

@@ -13,9 +13,9 @@ const tooltipStyle = {
 
 function LegendDot({ color, label, unit }) {
   return (
-    <span className="flex items-center gap-1.5 text-[10px] text-white/45">
+    <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} />
-      {label} <span className="text-white/25">({unit})</span>
+      {label} <span className="text-slate-400">({unit})</span>
     </span>
   );
 }
@@ -41,9 +41,11 @@ export default function WeightBodyFatChart({ measurements }) {
 
   return (
     <GlassCard>
-      <div className="flex items-center justify-between">
-        <p className="font-heading text-sm font-semibold text-white">Weight &amp; body fat</p>
-        <span className="text-[10px] uppercase tracking-[0.1em] text-white/35">Last 3 months</span>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-heading text-[15px] font-bold text-slate-900">Weight &amp; body fat</p>
+        <span className="rounded-full bg-slate-100 px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+          Last 3 months
+        </span>
       </div>
 
       <div className="mt-2 flex items-center gap-4">
@@ -52,7 +54,7 @@ export default function WeightBodyFatChart({ measurements }) {
       </div>
 
       {data.length < 2 || (!hasWeight && !hasFat) ? (
-        <p className="mt-6 pb-6 text-center text-[11px] leading-relaxed text-white/35">
+        <p className="mt-6 pb-6 text-center text-[12px] leading-relaxed text-slate-500">
           Add at least two measurements in the last three months to see this trend.
         </p>
       ) : (

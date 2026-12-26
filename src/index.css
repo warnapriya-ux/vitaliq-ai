@@ -98,29 +98,87 @@
 }
 
 @layer utilities {
-  .glass {
-    background-color: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 18px 44px -34px rgba(15, 23, 42, 0.45);
+  /* Light-surface base text colour for the full-page shells (help centre,
+     console, professional portal, public catalogue). The member app no longer
+     depends on any of this: every member screen is written in light tokens. */
+  .light-page {
+    color: #0f172a;
   }
 
-  .glass-solid {
+  .light-page .text-white {
+    color: #0f172a;
+  }
+
+  .light-page [class*="text-white/9"],
+  .light-page [class*="text-white/8"] {
+    color: #1e293b;
+  }
+
+  .light-page [class*="text-white/7"],
+  .light-page [class*="text-white/6"] {
+    color: #475569;
+  }
+
+  .light-page [class*="text-white/5"],
+  .light-page [class*="text-white/4"] {
+    color: #64748b;
+  }
+
+  .light-page [class*="text-white/3"],
+  .light-page [class*="text-white/2"],
+  .light-page [class*="text-white/1"] {
+    color: #94a3b8;
+  }
+
+  .light-page [class*="bg-white/["] {
     background-color: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
   }
 
-  .neon-cyan {
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.20), 0 12px 34px -18px rgba(16, 185, 129, 0.45);
+  .light-page [class*="bg-white/3"],
+  .light-page [class*="bg-white/4"] {
+    background-color: #e2e8f0;
   }
 
-  .neon-coral {
-    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.20), 0 12px 34px -18px rgba(249, 115, 22, 0.40);
+  .light-page [class*="bg-white/1"],
+  .light-page [class*="bg-white/2"] {
+    background-color: #cbd5e1;
   }
 
-  .neon-mint {
-    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 12px 34px -18px rgba(16, 185, 129, 0.40);
+  .light-page [class*="bg-white/7"],
+  .light-page [class*="bg-white/8"],
+  .light-page [class*="bg-white/9"] {
+    background-color: #ffffff;
+  }
+
+  .light-page [class*="border-white/"],
+  .light-page [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #e2e8f0;
+  }
+
+  .light-page [class*="bg-[#0"] {
+    background-color: #ffffff;
+  }
+
+  .light-page [class*="text-cyan-"] {
+    color: #059669;
+  }
+
+  .light-page [class*="bg-cyan-400/"],
+  .light-page [class*="bg-cyan-300/"] {
+    background-color: #ecfdf5;
+  }
+
+  .light-page .bg-cyan-400,
+  .light-page .bg-cyan-300 {
+    background-color: #10b981;
+  }
+
+  .light-page [class*="border-cyan-"] {
+    border-color: #a7f3d0;
+  }
+
+  .light-page [class*="ring-cyan-"] {
+    --tw-ring-color: #10b981;
   }
 
   .text-gradient {
@@ -142,279 +200,4 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-/* ---------------------------------------------------------------------------
-   Light surface bridge.
-   Screens written before the light redesign used white text and translucent
-   white panels against a dark canvas. Inside a light surface those utilities
-   resolve to the light palette, so every screen stays readable while it is
-   migrated. `.light-native` re-asserts true white for artwork and hero banners.
---------------------------------------------------------------------------- */
-.app-shell,
-.light-page {
-  color: #0f172a;
-}
-
-.app-shell .text-white,
-.light-page .text-white {
-  color: #0f172a;
-}
-
-.app-shell [class*="text-white/9"],
-.light-page [class*="text-white/9"],
-.app-shell [class*="text-white/8"],
-.light-page [class*="text-white/8"] {
-  color: #1e293b;
-}
-
-.app-shell [class*="text-white/7"],
-.light-page [class*="text-white/7"],
-.app-shell [class*="text-white/6"],
-.light-page [class*="text-white/6"] {
-  color: #475569;
-}
-
-.app-shell [class*="text-white/5"],
-.light-page [class*="text-white/5"],
-.app-shell [class*="text-white/4"],
-.light-page [class*="text-white/4"] {
-  color: #64748b;
-}
-
-.app-shell [class*="text-white/3"],
-.light-page [class*="text-white/3"],
-.app-shell [class*="text-white/2"],
-.light-page [class*="text-white/2"],
-.app-shell [class*="text-white/1"],
-.light-page [class*="text-white/1"] {
-  color: #94a3b8;
-}
-
-.app-shell [class*="bg-white/["],
-.light-page [class*="bg-white/["] {
-  background-color: #ffffff;
-}
-
-.app-shell .bg-white\/10,
-.light-page .bg-white\/10,
-.app-shell [class*="bg-white/3"],
-.light-page [class*="bg-white/3"],
-.app-shell [class*="bg-white/4"],
-.light-page [class*="bg-white/4"] {
-  background-color: #e2e8f0;
-}
-
-.app-shell [class*="bg-white/1"],
-.light-page [class*="bg-white/1"],
-.app-shell [class*="bg-white/2"],
-.light-page [class*="bg-white/2"] {
-  background-color: #cbd5e1;
-}
-
-.app-shell [class*="bg-white/7"],
-.light-page [class*="bg-white/7"],
-.app-shell [class*="bg-white/8"],
-.light-page [class*="bg-white/8"],
-.app-shell [class*="bg-white/9"],
-.light-page [class*="bg-white/9"] {
-  background-color: #ffffff;
-}
-
-.app-shell [class*="border-white/"],
-.light-page [class*="border-white/"] {
-  border-color: #e2e8f0;
-}
-
-.app-shell [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]),
-.light-page [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
-  border-color: #e2e8f0;
-}
-
-.app-shell [class*="ring-white/"],
-.light-page [class*="ring-white/"] {
-  --tw-ring-color: #e2e8f0;
-}
-
-.app-shell [class*="bg-[#0"],
-.light-page [class*="bg-[#0"] {
-  background-color: #ffffff;
-}
-
-.app-shell [class*="text-cyan-"],
-.light-page [class*="text-cyan-"] {
-  color: #059669;
-}
-
-.app-shell [class*="bg-cyan-400/"],
-.light-page [class*="bg-cyan-400/"] {
-  background-color: #ecfdf5;
-}
-
-.app-shell [class*="bg-cyan-300/"],
-.light-page [class*="bg-cyan-300/"] {
-  background-color: #d1fae5;
-}
-
-.app-shell .bg-cyan-400,
-.light-page .bg-cyan-400 {
-  background-color: #10b981;
-}
-
-.app-shell .bg-cyan-300,
-.light-page .bg-cyan-300 {
-  background-color: #34d399;
-}
-
-.app-shell [class*="border-cyan-"],
-.light-page [class*="border-cyan-"] {
-  border-color: #a7f3d0;
-}
-
-.app-shell [class*="ring-cyan-"],
-.light-page [class*="ring-cyan-"] {
-  --tw-ring-color: #10b981;
-}
-
-/* Pastel accent shades tuned for dark cards read too faintly on white. */
-:is(.app-shell, .light-page) [class*="text-emerald-3"],
-:is(.app-shell, .light-page) [class*="text-emerald-2"] {
-  color: #047857;
-}
-
-:is(.app-shell, .light-page) [class*="text-rose-3"],
-:is(.app-shell, .light-page) [class*="text-rose-2"] {
-  color: #be123c;
-}
-
-:is(.app-shell, .light-page) [class*="text-amber-3"],
-:is(.app-shell, .light-page) [class*="text-amber-2"] {
-  color: #b45309;
-}
-
-:is(.app-shell, .light-page) [class*="text-sky-3"],
-:is(.app-shell, .light-page) [class*="text-sky-2"] {
-  color: #0369a1;
-}
-
-:is(.app-shell, .light-page) [class*="text-orange-3"],
-:is(.app-shell, .light-page) [class*="text-orange-2"] {
-  color: #c2410c;
-}
-
-:is(.app-shell, .light-page) [class*="text-violet-3"],
-:is(.app-shell, .light-page) [class*="text-violet-2"],
-:is(.app-shell, .light-page) [class*="text-purple-3"],
-:is(.app-shell, .light-page) [class*="text-purple-2"] {
-  color: #6d28d9;
-}
-
-:is(.app-shell, .light-page) [class*="text-indigo-3"],
-:is(.app-shell, .light-page) [class*="text-indigo-2"],
-:is(.app-shell, .light-page) [class*="text-blue-3"],
-:is(.app-shell, .light-page) [class*="text-blue-2"] {
-  color: #1d4ed8;
-}
-
-:is(.app-shell, .light-page) [class*="text-red-3"],
-:is(.app-shell, .light-page) [class*="text-red-2"] {
-  color: #b91c1c;
-}
-
-:is(.app-shell, .light-page) [class*="text-teal-3"],
-:is(.app-shell, .light-page) [class*="text-teal-2"] {
-  color: #0f766e;
-}
-
-:is(.app-shell, .light-page) [class*="text-fuchsia-3"],
-:is(.app-shell, .light-page) [class*="text-fuchsia-2"],
-:is(.app-shell, .light-page) [class*="text-pink-3"],
-:is(.app-shell, .light-page) [class*="text-pink-2"] {
-  color: #be185d;
-}
-
-:is(.app-shell, .light-page) [class*="text-lime-3"],
-:is(.app-shell, .light-page) [class*="text-lime-2"],
-:is(.app-shell, .light-page) [class*="text-green-3"],
-:is(.app-shell, .light-page) [class*="text-green-2"] {
-  color: #15803d;
-}
-
-:is(.app-shell, .light-page) [class*="text-yellow-3"],
-:is(.app-shell, .light-page) [class*="text-yellow-2"] {
-  color: #a16207;
-}
-
-/* Dialogs and drawers render in a portal outside the shell, so they carry the
-   same bridge directly. */
-[role="dialog"] {
-  color: #0f172a;
-}
-
-[role="dialog"][class*="bg-[#0"],
-[role="dialog"][class*="bg-white/["] {
-  background-color: #ffffff;
-}
-
-[role="dialog"] [class*="bg-[#0"],
-[role="dialog"] [class*="bg-white/["] {
-  background-color: #ffffff;
-}
-
-[role="dialog"] .text-white {
-  color: #0f172a;
-}
-
-[role="dialog"] [class*="text-white/9"],
-[role="dialog"] [class*="text-white/8"] {
-  color: #1e293b;
-}
-
-[role="dialog"] [class*="text-white/7"],
-[role="dialog"] [class*="text-white/6"] {
-  color: #475569;
-}
-
-[role="dialog"] [class*="text-white/5"],
-[role="dialog"] [class*="text-white/4"] {
-  color: #64748b;
-}
-
-[role="dialog"] [class*="text-white/3"],
-[role="dialog"] [class*="text-white/2"] {
-  color: #94a3b8;
-}
-
-[role="dialog"] [class*="border-white/"] {
-  border-color: #e2e8f0;
-}
-
-[role="dialog"] [class*="text-cyan-"] {
-  color: #059669;
-}
-
-[role="dialog"] .bg-cyan-400 {
-  background-color: #10b981;
-}
-
-[role="dialog"] .text-slate-950 {
-  color: #ffffff;
-}
-
-[role="dialog"] .light-native .text-white,
-[role="dialog"] .light-native [class*="text-white/"] {
-  color: #ffffff;
-}
-
-/* Hero artwork and banners keep true white type. */
-.app-shell .light-native .text-white {
-  color: #ffffff;
-}
-
-.app-shell .light-native [class*="text-white/"] {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.app-shell .light-native [class*="bg-white/2"] {
-  background-color: rgba(255, 255, 255, 0.25);
 }

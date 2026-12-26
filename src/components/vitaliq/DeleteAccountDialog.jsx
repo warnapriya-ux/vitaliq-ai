@@ -57,15 +57,15 @@ export default function DeleteAccountDialog() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-rose-400/25 py-3 text-xs font-semibold text-rose-300/80 transition hover:bg-rose-500/10"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-[12px] font-semibold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50"
         >
           <Trash2 className="h-3.5 w-3.5" /> Delete account
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-[360px] rounded-2xl border-white/10 bg-[#0b1220]">
+      <DialogContent className="max-w-[360px] rounded-2xl border-slate-200 bg-white">
         <DialogHeader>
-          <DialogTitle className="font-heading text-base text-white">Delete your account?</DialogTitle>
-          <DialogDescription className="text-[11px] leading-relaxed text-white/50">
+          <DialogTitle className="font-heading text-[16px] font-bold text-slate-900">Delete your account?</DialogTitle>
+          <DialogDescription className="text-[12px] leading-relaxed text-slate-500">
             This clears your profile, measurements, daily logs, plans, coaching messages, consultations and training sessions, then signs you out. It cannot be undone.
           </DialogDescription>
         </DialogHeader>
@@ -74,7 +74,7 @@ export default function DeleteAccountDialog() {
             type="button"
             onClick={() => setOpen(false)}
             disabled={busy}
-            className="rounded-full border border-white/10 px-4 py-2.5 text-xs font-semibold text-white/60 disabled:opacity-50"
+            className="rounded-full bg-slate-100 px-4 py-2.5 text-[12px] font-semibold text-slate-600 disabled:opacity-50"
           >
             Keep my account
           </button>
@@ -82,7 +82,7 @@ export default function DeleteAccountDialog() {
             type="button"
             onClick={remove}
             disabled={busy}
-            className="flex items-center justify-center gap-2 rounded-full bg-rose-500/90 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-full bg-rose-600 px-4 py-2.5 text-[12px] font-semibold text-white disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Delete everything"}
           </button>

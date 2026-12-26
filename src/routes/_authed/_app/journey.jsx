@@ -94,7 +94,7 @@ function JourneyPage() {
       <JourneyProgress done={done} total={stages.length} />
 
       <div className="space-y-2">
-        <p className="px-1 text-[10px] uppercase tracking-[0.24em] text-white/35">From first check-in to real results</p>
+        <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">From first check-in to real results</p>
         <ol className="space-y-2.5">
           {stages.map((stage, i) => (
             <JourneyStep
@@ -111,7 +111,7 @@ function JourneyPage() {
         </ol>
       </div>
 
-      <p className="px-1 text-[10px] leading-relaxed text-white/30">
+      <p className="px-1 text-[11px] leading-relaxed text-slate-400">
         VITALIQ AI offers general wellness guidance, not medical advice. Consult a clinician for any health condition.
       </p>
     </div>

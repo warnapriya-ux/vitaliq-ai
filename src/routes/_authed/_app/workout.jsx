@@ -123,14 +123,14 @@ function WorkoutPage() {
           }
         />
 
-        <GlassCard className="border-emerald-200 bg-emerald-50/70">
+        <GlassCard className="bg-emerald-50 ring-emerald-100">
           <div className="flex items-center justify-between">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700">AI workout</p>
-              <p className="mt-1 font-heading text-base font-semibold text-slate-900">{workout?.title || "No workout yet"}</p>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-emerald-700">AI workout</p>
+              <p className="mt-1 font-heading text-[16px] font-bold text-slate-900">{workout?.title || "No workout yet"}</p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="font-heading text-xl font-semibold text-slate-900">{progress}%</p>
+              <p className="font-heading text-[22px] font-bold leading-none text-slate-900">{progress}%</p>
               <p className="text-[10px] uppercase tracking-widest text-slate-500">complete</p>
             </div>
           </div>
@@ -157,7 +157,7 @@ function WorkoutPage() {
         </Link>
 
         <GlassCard>
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-slate-500">
+          <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
             <Dumbbell className="h-3.5 w-3.5" /> Exercises
           </div>
           <ul className="mt-3 space-y-2">

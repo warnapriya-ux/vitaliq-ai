@@ -8,7 +8,7 @@ import SelectSheet from "@/components/vitaliq/SelectSheet";
 function Field({ label, children }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-[12px] uppercase tracking-[0.14em] text-white/60">{label}</Label>
+      <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</Label>
       {children}
     </div>
   );
@@ -173,13 +173,13 @@ export default function ProfileForm({ initial = {}, onSubmit, saving, submitLabe
           value={form.conditions ?? ""}
           onChange={set("conditions")}
           placeholder="Injuries, medical conditions, allergies, pregnancy…"
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder:text-white/45 focus:border-cyan-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
         />
       </Field>
       <Button
         type="submit"
         disabled={saving}
-        className="w-full rounded-full bg-gradient-to-r from-cyan-300 to-cyan-500 py-5 text-sm font-semibold text-slate-950 hover:opacity-90"
+        className="h-12 w-full rounded-full bg-emerald-500 text-[14px] font-semibold text-white shadow-sm transition hover:bg-emerald-600 active:scale-[0.99]"
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : submitLabel}
       </Button>

@@ -15,7 +15,8 @@ function scrollParent(node) {
   return null;
 }
 
-export default function PullToRefresh({ onRefresh, children, light = false }) {
+// `light` is kept for call-site compatibility: the member app is light-only now.
+export default function PullToRefresh({ onRefresh, children }) {
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
   const startY = useRef(null);
@@ -67,14 +68,11 @@ export default function PullToRefresh({ onRefresh, children, light = false }) {
   return (
     <div ref={rootRef} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
       <div
-        className={cn(
-          "flex items-center justify-center gap-1.5 overflow-hidden text-[12px]",
-          light ? "text-slate-500" : "text-white/60",
-        )}
+        className="flex items-center justify-center gap-1.5 overflow-hidden text-[12px] text-slate-500"
         style={{ height: `${pull}px` }}
       >
         {busy ? (
-          <Loader2 className={cn("h-3.5 w-3.5 animate-spin", light ? "text-emerald-600" : "text-cyan-300")} />
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
         ) : (
           <ArrowDown
             className="h-3.5 w-3.5 transition-transform"

@@ -49,34 +49,38 @@ export default function MeasurementDialog({ profile, onSaved }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1.5 rounded-full text-[12px] text-cyan-300 hover:bg-white/5">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-9 gap-1.5 rounded-full bg-emerald-50 px-3 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-100"
+        >
           <Plus className="h-3.5 w-3.5" /> Add
         </Button>
       </DialogTrigger>
-      <DialogContent className="border-white/10 bg-[#0a0f1a] text-white sm:max-w-sm">
+      <DialogContent className="border-slate-200 bg-white text-slate-900 sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="font-heading text-lg">New measurement</DialogTitle>
+          <DialogTitle className="font-heading text-[17px] font-bold">New measurement</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label className="text-[12px] uppercase tracking-wide text-white/60">Date</Label>
+            <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Date</Label>
             <Input type="date" value={form.measured_on} onChange={set("measured_on")} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-[12px] uppercase tracking-wide text-white/60">Weight (kg)</Label>
+              <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Weight (kg)</Label>
               <Input type="number" step="0.1" value={form.weight} onChange={set("weight")} placeholder="72.4" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[12px] uppercase tracking-wide text-white/60">Waist (cm)</Label>
+              <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Waist (cm)</Label>
               <Input type="number" step="0.1" value={form.waist} onChange={set("waist")} placeholder="92" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[12px] uppercase tracking-wide text-white/60">Body fat (%)</Label>
+              <Label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">Body fat (%)</Label>
               <Input type="number" step="0.1" value={form.body_fat} onChange={set("body_fat")} placeholder="30.6" />
             </div>
           </div>
-          <Button onClick={save} disabled={saving} className="w-full rounded-full bg-cyan-400 text-slate-950 hover:bg-cyan-300">
+          <Button onClick={save} disabled={saving} className="h-11 w-full rounded-full bg-emerald-500 text-white hover:bg-emerald-600">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save measurement"}
           </Button>
         </div>

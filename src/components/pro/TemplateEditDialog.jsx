@@ -65,7 +65,7 @@ export default function TemplateEditDialog({ open, onOpenChange, template, profi
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[86vh] max-w-lg overflow-y-auto border-white/10 bg-[#0b1220] text-white">
+      <DialogContent className="light-page max-h-[86vh] max-w-lg overflow-y-auto border-white/10 bg-[#0b1220] text-white">
         <DialogHeader>
           <DialogTitle className="text-sm">{template ? "Edit template" : "New workout template"}</DialogTitle>
         </DialogHeader>

@@ -116,12 +116,12 @@ function NutritionPage() {
       <div className="space-y-4">
         <PageTitle eyebrow="Vitaliq Nutrition" title="Today's nutrition" />
 
-        <GlassCard className="border-emerald-200 bg-emerald-50/70">
+        <GlassCard className="bg-emerald-50 ring-emerald-100">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700">AI diet plan</p>
-              <p className="mt-1 font-heading text-base font-semibold text-slate-900">{diet?.title || "No plan yet"}</p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-emerald-700">AI diet plan</p>
+              <p className="mt-1 font-heading text-[16px] font-bold text-slate-900">{diet?.title || "No plan yet"}</p>
+              <p className="mt-1 text-[11.5px] text-slate-600">
                 {diet?.calories_target ? `${diet.calories_target} kcal target` : "Generate your first plan"}
                 {diet?.status ? ` · ${diet.status.replace("_", " ")}` : ""}
               </p>
@@ -145,7 +145,7 @@ function NutritionPage() {
         </GlassCard>
 
         <GlassCard>
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-slate-500">
+          <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
             <UtensilsCrossed className="h-3.5 w-3.5" /> Meals
           </div>
           <ul className="mt-3 space-y-2">
@@ -184,7 +184,7 @@ function NutritionPage() {
 
         <GlassCard>
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-slate-500">
+            <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
               <Droplets className="h-3.5 w-3.5 text-sky-500" /> Water
             </div>
             <p className="font-heading text-sm font-semibold text-slate-900">{Number(log?.water_l ?? 0).toFixed(2)} L</p>

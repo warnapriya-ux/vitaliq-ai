@@ -76,7 +76,7 @@ export default function AppShell({ children }) {
 
   return (
     <div className="min-h-screen pt-[env(safe-area-inset-top)] lg:flex lg:min-h-screen lg:items-center lg:justify-center lg:px-6 lg:py-8">
-      <div className="app-shell relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 sm:max-w-[560px] sm:border-x sm:border-slate-200 lg:h-[calc(100vh-4rem)] lg:max-h-[900px] lg:min-h-0 lg:w-[404px] lg:overflow-hidden lg:rounded-[42px] lg:border lg:border-slate-200 lg:shadow-[0_50px_140px_-60px_rgba(15,23,42,0.45)]">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col bg-slate-50 sm:max-w-[560px] sm:border-x sm:border-slate-200 lg:h-[calc(100vh-4rem)] lg:max-h-[900px] lg:min-h-0 lg:w-[404px] lg:overflow-hidden lg:rounded-[42px] lg:border lg:border-slate-200 lg:shadow-[0_50px_140px_-60px_rgba(15,23,42,0.45)]">
         <div ref={scroller} className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto no-scrollbar">
           <main className="flex-1 px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-5 lg:pb-28">
             <AnimatePresence mode="wait" initial={false}>
