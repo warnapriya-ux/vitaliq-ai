@@ -1,0 +1,155 @@
+{
+  "name": "SubscriptionRequest",
+  "type": "object",
+  "properties": {
+    "user_name": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "track": {
+      "type": "string"
+    },
+    "billing_cycle": {
+      "type": "string",
+      "enum": [
+        "monthly",
+        "quarterly",
+        "six_month",
+        "annual"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green"
+      ]
+    },
+    "amount": {
+      "type": "number",
+      "description": "Server-calculated charge for this request"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "breakdown": {
+      "type": "string",
+      "description": "Human readable list price, discount, setup fee, tax and total"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "bank_transfer",
+        "lankaqr",
+        "card",
+        "free"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray",
+        "green"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_payment",
+        "awaiting_verification",
+        "approved",
+        "rejected",
+        "cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "pending_payment"
+    },
+    "reference": {
+      "type": "string",
+      "description": "Unique payment reference the member quotes in the transfer"
+    },
+    "transaction_reference": {
+      "type": "string"
+    },
+    "payment_date": {
+      "type": "string"
+    },
+    "paid_amount": {
+      "type": "number"
+    },
+    "receipt_uri": {
+      "type": "string",
+      "description": "Private upload of the payment receipt"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "admin_note": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string"
+    },
+    "payment_id": {
+      "type": "string"
+    },
+    "activated_subscription_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan",
+    "status",
+    "reference"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

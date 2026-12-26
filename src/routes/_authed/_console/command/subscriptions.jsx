@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import Panel from "@/components/console/Panel";
-import Kpi from "@/components/console/Kpi";
+import BillingKpis from "@/components/console/billing/BillingKpis";
+import { getBillingSummary } from "@/lib/payments-fns";
 import SelectSheet from "@/components/vitaliq/SelectSheet";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import StatusPill, { statusTone } from "@/components/console/StatusPill";
@@ -21,15 +22,18 @@ const PAYMENT_STATUSES = ["paid", "pending", "failed", "refunded"];
 function SubscriptionsPage() {
   const [subs, setSubs] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [summary, setSummary] = useState(null);
   const [filter, setFilter] = useState("all");
 
   const load = useCallback(async () => {
-    const [s, p] = await Promise.all([
+    const [s, p, totals] = await Promise.all([
       base44.entities.Subscription.list({ sort: "-created_date", limit: 200 }),
       base44.entities.Payment.list({ sort: "-paid_on", limit: 200 }),
+      getBillingSummary(),
     ]);
     setSubs(s.items ?? []);
     setPayments(p.items ?? []);
+    setSummary(totals);
   }, []);
 
   useEffect(() => {
@@ -78,12 +82,6 @@ function SubscriptionsPage() {
     }
   }
 
-  const active = subs.filter((sub) => sub.status === "active");
-  const mrr = active.reduce((sum, sub) => sum + (Number(sub.amount) || 0), 0);
-  const collected = payments
-    .filter((payment) => payment.status === "paid")
-    .reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
-  const pendingCount = subs.filter((sub) => sub.status === "pending").length;
   const visibleSubs = filter === "all" ? subs : subs.filter((sub) => sub.status === filter);
 
   return (
@@ -97,12 +95,7 @@ function SubscriptionsPage() {
         <p className="mt-1 text-xs text-white/40">Activate members once payment is verified, or cancel at any time.</p>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Active plans" value={active.length} hint="currently paying" />
-        <Kpi label="Monthly recurring" value={`$${mrr}`} accent="text-emerald-300" hint="active plan value" />
-        <Kpi label="Collected" value={`$${collected}`} accent="text-cyan-300" hint="verified payments" />
-        <Kpi label="Awaiting activation" value={pendingCount} accent="text-amber-300" hint="payment verification" />
-      </div>
+      <BillingKpis summary={summary} />
 
       <div className="flex flex-wrap gap-2">
         {["all", ...STATUSES].map((option) => (

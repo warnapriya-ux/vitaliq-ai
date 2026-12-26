@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Crown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { cancelMySubscription, requestSubscription } from "@/lib/billing-fns";
+import { getMyRequests } from "@/lib/payments-fns";
 import { PLAN_TIERS, formatDate } from "@/lib/health";
 import { CYCLES, cycleNoun, perMonth, quoteFor, trackLabel } from "@/lib/pricing";
 
@@ -22,6 +23,8 @@ function money(amount, currency = "USD") {
 
 function PlansPage() {
   const { subscription, user, reload } = useVitaliq();
+  const navigate = useNavigate();
+  const [requests, setRequests] = useState([]);
   const [plans, setPlans] = useState(null);
   const [payments, setPayments] = useState([]);
   const [cycle, setCycle] = useState("monthly");
@@ -42,19 +45,24 @@ function PlansPage() {
     base44.entities.Payment.filter({ user_email: user?.email }, { sort: "-paid_on", limit: 6 })
       .then((page) => setPayments(page.items ?? []))
       .catch((error) => console.error(error));
+    getMyRequests()
+      .then((rows) => setRequests(rows ?? []))
+      .catch((error) => console.error(error));
   }, [user?.email]);
 
   async function request(plan) {
+    const quote = quoteFor(plan, PLAN_TIERS.find((tier) => tier.id === plan.plan) ?? null, cycle);
+    // A paid plan goes to checkout: the request, the amount and the activation
+    // are all handled on the server once payment is verified.
+    if (quote.total > 0) {
+      navigate({ to: "/plans/checkout", search: { plan: plan.plan, cycle } });
+      return;
+    }
     setBusy(plan.plan);
     try {
-      const quote = quoteFor(plan, PLAN_TIERS.find((tier) => tier.id === plan.plan) ?? null, cycle);
       await requestSubscription({ data: { plan: plan.plan, cycle } });
       await reload();
-      toast.success(
-        quote.total <= 0
-          ? "You are on the free plan."
-          : `${plan.name} requested on ${cycleNoun(cycle)} billing. It activates once payment is confirmed.`,
-      );
+      toast.success("You are on the free plan.");
     } catch (error) {
       console.error(error);
       toast.error("Could not submit the subscription request.");
@@ -78,6 +86,8 @@ function PlansPage() {
     }
   }
 
+  const openRequest =
+    requests.find((row) => ["pending_payment", "awaiting_verification"].includes(row.status)) ?? null;
   const activePlan = subscription?.status === "active" ? subscription.plan : "free";
   const awaitingActivation = subscription?.status === "pending";
   const cycleLabel = CYCLES.find((option) => option.id === cycle)?.label ?? "Monthly";
@@ -105,6 +115,20 @@ function PlansPage() {
           ))}
         </div>
       </div>
+
+      {openRequest && (
+        <div className="rounded-2xl bg-amber-50 px-4 py-3 text-[12px] ring-1 ring-amber-200">
+          <p className="font-semibold capitalize text-amber-900">
+            {openRequest.plan_name || openRequest.plan} · {String(openRequest.status).replace(/_/g, " ")}
+          </p>
+          <p className="mt-0.5 leading-relaxed text-amber-800">
+            Reference {openRequest.reference}.{" "}
+            {openRequest.status === "pending_payment"
+              ? "Finish your payment to activate this plan."
+              : "We are verifying your payment. Your current plan stays active meanwhile."}
+          </p>
+        </div>
+      )}
 
       {subscription && (
         <div className="rounded-2xl bg-slate-50 px-4 py-3 text-[12px] ring-1 ring-slate-900/5">

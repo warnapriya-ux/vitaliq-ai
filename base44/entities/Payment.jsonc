@@ -22,12 +22,14 @@
       "enum": [
         "paid",
         "pending",
+        "awaiting_verification",
         "failed",
         "refunded"
       ],
       "enumColors": [
         "green",
         "yellow",
+        "blue",
         "red",
         "gray"
       ]
@@ -39,6 +41,33 @@
       "type": "string"
     },
     "reference": {
+      "type": "string"
+    },
+    "request_id": {
+      "type": "string"
+    },
+    "billing_cycle": {
+      "type": "string"
+    },
+    "transaction_reference": {
+      "type": "string"
+    },
+    "payment_date": {
+      "type": "string"
+    },
+    "receipt_uri": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "string"
+    },
+    "gateway_reference": {
       "type": "string"
     }
   },

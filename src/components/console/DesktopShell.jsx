@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import { ArrowLeft, Bot, Briefcase, CalendarClock, CreditCard, Dumbbell, LayoutDashboard, Salad, ShieldCheck, Tag, Users, UserCog } from "lucide-react";
+import { ArrowLeft, Bot, Briefcase, CalendarClock, ClipboardCheck, CreditCard, Dumbbell, LayoutDashboard, Salad, ShieldCheck, Tag, Users, UserCog, Wallet } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { BRAND_LOGO } from "@/lib/brand";
 import { Image } from "@/components/ui/image";
@@ -16,6 +16,8 @@ const ADMIN_NAV = [
   { to: "/command/instructors", label: "Gym instructors", icon: Dumbbell },
   { to: "/command/dietitians", label: "Dietitians", icon: Salad },
   { to: "/command/subscriptions", label: "Subscriptions & billing", icon: CreditCard },
+  { to: "/command/verifications", label: "Payment verification", icon: ClipboardCheck },
+  { to: "/command/payments", label: "Payment settings", icon: Wallet },
   { to: "/command/pricing", label: "Plan pricing", icon: Tag },
   { to: "/command/professionals", label: "Professionals", icon: ShieldCheck },
   { to: "/command/ai", label: "AI operations", icon: Bot },
