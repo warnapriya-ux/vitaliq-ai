@@ -61,20 +61,19 @@ export default function WeeklyFormSummary() {
     : null;
   const previousAverage = previous.count ? Math.round(previous.total / previous.count) : null;
   const delta = average != null && previousAverage != null ? average - previousAverage : null;
-
   const trend =
     delta == null
-      ? { icon: Minus, className: "text-white/40", text: "First week tracked" }
+      ? { icon: Minus, className: "text-slate-500 bg-slate-100", text: "First week tracked" }
       : delta > 0
-        ? { icon: TrendingUp, className: "text-emerald-300", text: `+${delta} vs last week` }
+        ? { icon: TrendingUp, className: "text-emerald-700 bg-emerald-50", text: `+${delta} vs last week` }
         : delta < 0
-          ? { icon: TrendingDown, className: "text-rose-300", text: `${delta} vs last week` }
-          : { icon: Minus, className: "text-white/40", text: "Level with last week" };
+          ? { icon: TrendingDown, className: "text-rose-600 bg-rose-50", text: `${delta} vs last week` }
+          : { icon: Minus, className: "text-slate-500 bg-slate-100", text: "Level with last week" };
 
   if (sessions === null) {
     return (
       <GlassCard>
-        <div className="flex items-center gap-2 py-4 text-[11px] text-white/40">
+        <div className="flex items-center gap-2 py-4 text-[12px] text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading your week
         </div>
       </GlassCard>
@@ -85,13 +84,13 @@ export default function WeeklyFormSummary() {
     <GlassCard>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.22em] text-white/35">This week</p>
-          <p className="mt-1 font-heading text-2xl font-semibold text-white">
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">This week</p>
+          <p className="mt-1 font-heading text-[24px] font-bold leading-none text-slate-900">
             {average ?? "—"}
-            <span className="text-[12px] font-normal text-white/35"> / 100 form</span>
+            <span className="text-[12px] font-medium text-slate-400"> / 100 form</span>
           </p>
         </div>
-        <span className={`flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] ${trend.className}`}>
+        <span className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${trend.className}`}>
           <trend.icon className="h-3 w-3" /> {trend.text}
         </span>
       </div>
@@ -102,19 +101,19 @@ export default function WeeklyFormSummary() {
           const dayScore = bucket.count ? Math.round(bucket.total / bucket.count) : 0;
           return (
             <div key={day.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <div className="flex h-full w-full items-end rounded-md bg-white/[0.04]">
+              <div className="flex h-full w-full items-end rounded-md bg-slate-100">
                 <div
-                  className="w-full rounded-md bg-gradient-to-t from-cyan-400/70 to-orange-400/80"
+                  className="w-full rounded-md bg-gradient-to-t from-emerald-500 to-teal-400"
                   style={{ height: `${dayScore ? Math.max(10, dayScore) : 0}%` }}
                 />
               </div>
-              <span className="text-[9px] text-white/30">{day.label}</span>
+              <span className="text-[9.5px] text-slate-400">{day.label}</span>
             </div>
           );
         })}
       </div>
 
-      <p className="mt-3 text-[11px] text-white/40">
+      <p className="mt-3 text-[11.5px] text-slate-500">
         {scored.length
           ? `${scored.reduce((sum, bucket) => sum + bucket.count, 0)} sessions scored · ${reps} reps logged`
           : "No form scores yet this week. Run a live check or analyse a video to start the trend."}

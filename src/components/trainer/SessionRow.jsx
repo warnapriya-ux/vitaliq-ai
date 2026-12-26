@@ -10,42 +10,41 @@ export default function SessionRow({ session }) {
   const volume = session.reps ? `${session.reps} reps` : `${session.hold_seconds ?? 0}s hold`;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-900/5">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
       >
         <span
-          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[11px] font-semibold ${
-            score >= 80 ? "bg-emerald-400/15 text-emerald-300" : score >= 65 ? "bg-amber-400/15 text-amber-300" : "bg-white/10 text-white/60"
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[11px] font-bold ${
+            score >= 80 ? "bg-emerald-50 text-emerald-700" : score >= 65 ? "bg-orange-50 text-orange-600" : "bg-slate-100 text-slate-500"
           }`}
         >
           {score || "—"}
         </span>
-        <span className="flex-1">
-          <span className="block text-[12px] font-semibold text-white">{session.exercise}</span>
-          <span className="block text-[10px] text-white/35">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[12.5px] font-semibold text-slate-900">{session.exercise}</span>
+          <span className="block text-[11px] text-slate-500">
             {formatDate(session.created_date)} · {session.mode === "video" ? "Video review" : "Live"} · {volume}
           </span>
         </span>
-        <ChevronDown className={`h-4 w-4 text-white/30 transition ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-slate-300 transition ${open ? "rotate-180" : ""}`} />
       </button>
-
       {open && (
-        <div className="space-y-2 border-t border-white/10 px-3.5 py-3">
-          {session.summary && <p className="text-[11px] leading-relaxed text-white/60">{session.summary}</p>}
+        <div className="space-y-2 border-t border-slate-100 px-3.5 py-3">
+          {session.summary && <p className="text-[11.5px] leading-relaxed text-slate-600">{session.summary}</p>}
           {issues.map((issue, index) => (
-            <p key={index} className="light-native rounded-xl bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-white/55">
-              <span className="text-white/80">{issue.area}: </span>
+            <p key={index} className="rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-600">
+              <span className="font-semibold text-slate-900">{issue.area}: </span>
               {issue.issue}
-              {issue.fix && <span className="mt-1 block text-cyan-200/70">Fix: {issue.fix}</span>}
+              {issue.fix && <span className="mt-1 block text-emerald-700">Fix: {issue.fix}</span>}
             </p>
           ))}
           {cues.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {cues.map((cue, index) => (
-                <span key={index} className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] text-white/50">
+                <span key={index} className="rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] text-slate-600">
                   {cue}
                 </span>
               ))}

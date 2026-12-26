@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
+import StatGrid from "@/components/vitaliq/ui/StatGrid";
 import SessionRow from "@/components/trainer/SessionRow";
 
 export const Route = createFileRoute("/_authed/_app/trainer/history")({
@@ -34,25 +35,21 @@ function HistoryPage() {
     <div className="space-y-4">
       <SubPageHeader subtitle="AI personal trainer" title="Training history" />
 
-      <div className="grid grid-cols-3 gap-2">
-        {[
+      <StatGrid
+        columns={3}
+        stats={[
           { label: "Sessions", value: sessions?.length ?? "—" },
           { label: "Avg form", value: average || "—" },
           { label: "Reps", value: totalReps },
-        ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3 text-center">
-            <p className="font-heading text-xl font-semibold text-white">{stat.value}</p>
-            <p className="text-[9px] uppercase tracking-[0.18em] text-white/35">{stat.label}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
       {sessions === null ? (
-        <div className="flex items-center justify-center gap-2 py-10 text-[11px] text-white/40">
+        <div className="flex items-center justify-center gap-2 py-10 text-[12px] text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading sessions
         </div>
       ) : sessions.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-[11px] leading-relaxed text-white/45">
+        <p className="rounded-2xl bg-white px-4 py-4 text-[12px] leading-relaxed text-slate-500 ring-1 ring-slate-900/5">
           Nothing here yet. Run a live form check or analyse a video and every set will be listed here.
         </p>
       ) : (

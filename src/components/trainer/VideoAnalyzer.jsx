@@ -83,24 +83,24 @@ export default function VideoAnalyzer() {
     <div className="space-y-4">
       <ExercisePicker value={exerciseId} onChange={setExerciseId} disabled={busy} />
 
-      <GlassCard className="border-orange-400/20 bg-orange-500/[0.05]">
+      <GlassCard className="bg-orange-50 ring-orange-100">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-orange-400/15 text-orange-200">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-orange-500">
             <FileVideo className="h-4 w-4" />
           </span>
           <div className="flex-1">
-            <p className="text-[12px] font-semibold text-white">Analyse a recorded set</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-white/50">
+            <p className="text-[13px] font-semibold text-slate-900">Analyse a recorded set</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-slate-600">
               Six frames are sampled from your clip and reviewed for alignment, depth and control.
             </p>
           </div>
         </div>
 
         <label
-          className={`mt-4 flex items-center justify-center gap-2 rounded-2xl border border-dashed py-4 text-[12px] font-semibold transition ${
+          className={`mt-4 flex items-center justify-center gap-2 rounded-2xl border border-dashed py-4 text-[12.5px] font-semibold transition ${
             busy
-              ? "border-white/10 text-white/30"
-              : "cursor-pointer border-cyan-300/40 text-cyan-100 hover:bg-cyan-400/10"
+              ? "border-slate-200 text-slate-400"
+              : "cursor-pointer border-emerald-300 text-emerald-700 hover:bg-emerald-50"
           }`}
         >
           <input
@@ -114,11 +114,11 @@ export default function VideoAnalyzer() {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {busy ? STEP_LABEL[phase] : "Choose a workout video"}
         </label>
-        <p className="mt-2 text-center text-[10px] text-white/30">Frames are stored privately, only to run this review.</p>
+        <p className="mt-2 text-center text-[10.5px] text-slate-400">Frames are stored privately, only to run this review.</p>
       </GlassCard>
 
       {error && (
-        <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[11px] leading-relaxed text-rose-100">
+        <div className="rounded-2xl bg-rose-50 px-4 py-3 text-[12px] leading-relaxed text-rose-700 ring-1 ring-rose-100">
           {error}
         </div>
       )}

@@ -97,7 +97,7 @@ function Dashboard() {
 
   return (
     <PullToRefresh onRefresh={reload} light>
-      <div className="light-native space-y-4">
+      <div className="space-y-4">
         <HomeTopBar name={profile.display_name || ""} />
         <WelcomeHero name={profile.display_name || "there"} />
 

@@ -9,6 +9,6 @@ export const Route = createFileRoute("/_authed/_app/gym/library")({
 
 function LibraryPage() {
   const { user, isLoadingAuth } = useAuth();
-  if (isLoadingAuth || !user) return <div className="h-40 animate-pulse rounded-[26px] bg-white/5" />;
+  if (isLoadingAuth || !user) return <div className="h-40 animate-pulse rounded-3xl bg-white ring-1 ring-slate-900/5" />;
   return <VirtualGym user={user} />;
 }

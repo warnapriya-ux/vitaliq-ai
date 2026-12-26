@@ -49,16 +49,19 @@ function OnboardingPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageTitle eyebrow="Step 1 of 1" title="Build your health profile" />
-      <p className="-mt-2 text-xs leading-relaxed text-white/45">
-        VITALIQ uses these details to build your daily diet and workout programme. Your health data is private to you and the professionals you approve.
-      </p>
+    <div className="space-y-5">
+      <PageTitle
+        eyebrow="Step 1 of 1"
+        title="Build your health profile"
+        subtitle="VITALIQ uses these details to build your daily diet and workout programme."
+      />
       <GlassCard>
         <ProfileForm initial={profile ?? { display_name: user?.full_name }} onSubmit={save} saving={saving} submitLabel="Create my programme" />
       </GlassCard>
-      <p className="px-1 text-[10px] leading-relaxed text-white/30">
-        By continuing you consent to VITALIQ processing your health information to personalise your plan. Guidance is wellness support and does not replace medical advice.
+      <p className="px-1 text-[11px] leading-relaxed text-slate-400">
+        Your health data is private to you and the professionals you approve. By continuing you consent to VITALIQ
+        processing your health information to personalise your plan. Guidance is wellness support and does not replace
+        medical advice.
       </p>
     </div>
   );

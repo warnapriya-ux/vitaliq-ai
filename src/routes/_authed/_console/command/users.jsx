@@ -81,7 +81,7 @@ function UsersPage() {
               <UserPlus className="h-3.5 w-3.5" /> Invite user
             </Button>
           </DialogTrigger>
-          <DialogContent className="border-white/10 bg-[#0a0f1a] text-white sm:max-w-sm">
+          <DialogContent className="light-page border-white/10 bg-[#0a0f1a] text-white sm:max-w-sm">
             <DialogHeader>
               <DialogTitle className="font-heading text-lg">Invite a user</DialogTitle>
             </DialogHeader>

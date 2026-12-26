@@ -59,7 +59,7 @@ export default function AssignTemplateDialog({ open, onOpenChange, template, lin
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm border-white/10 bg-[#0b1220] text-white">
+      <DialogContent className="light-page max-w-sm border-white/10 bg-[#0b1220] text-white">
         <DialogHeader>
           <DialogTitle className="text-sm">Assign “{template?.title}”</DialogTitle>
         </DialogHeader>

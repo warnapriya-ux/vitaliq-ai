@@ -6,7 +6,9 @@ import { signUri } from "@/lib/files";
 import { formatDate } from "@/lib/health";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import GlassCard from "@/components/vitaliq/GlassCard";
-import ProStatGrid from "@/components/pro/ProStatGrid";
+import StatGrid from "@/components/vitaliq/ui/StatGrid";
+import EmptyState from "@/components/vitaliq/ui/EmptyState";
+import LoadingBlock from "@/components/vitaliq/ui/LoadingBlock";
 import { Button } from "@/components/ui/button";
 
 function WorkoutProgress({ user }) {
@@ -39,41 +41,53 @@ function WorkoutProgress({ user }) {
   return (
     <div className="space-y-4">
       <SubPageHeader title="Workout progress" subtitle="Technique reviews" />
-      <ProStatGrid
+      <StatGrid
         stats={[
           { label: "Submissions", value: videos.length },
-          { label: "Technique approved", value: approved, accent: "text-emerald-300" },
-          { label: "Needs work", value: needsWork, accent: "text-amber-300" },
+          { label: "Technique approved", value: approved, tone: "text-emerald-600" },
+          { label: "Needs work", value: needsWork, tone: "text-orange-500" },
           { label: "Plans", value: plans.length },
         ]}
       />
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-[26px] bg-white/5" />
+        <LoadingBlock />
       ) : videos.length === 0 ? (
-        <GlassCard className="text-center">
-          <p className="font-heading text-sm font-semibold text-white">Nothing to review yet</p>
-          <p className="mt-1 text-xs text-white/40">Upload a set from My workout and your instructor's feedback appears here.</p>
-        </GlassCard>
+        <EmptyState
+          title="Nothing to review yet"
+          description="Upload a set from My workout and your instructor's feedback appears here."
+        />
       ) : (
         <div className="space-y-2">
           {videos.map((video) => (
             <GlassCard key={video.id} className="p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-[12px] font-medium text-white/85">{video.exercise}</p>
-                  <p className="text-[10px] text-white/35">{formatDate(video.created_date)} · {video.instructor_name || "AI coach"}</p>
+                  <p className="truncate text-[12.5px] font-semibold text-slate-900">{video.exercise}</p>
+                  <p className="text-[11px] text-slate-500">
+                    {formatDate(video.created_date)} · {video.instructor_name || "AI coach"}
+                  </p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
-                  video.status === "approved" ? "bg-emerald-400/12 text-emerald-300"
-                    : video.status === "needs_work" ? "bg-amber-400/12 text-amber-300"
-                      : "bg-white/[0.07] text-white/50"
-                }`}>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    video.status === "approved"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : video.status === "needs_work"
+                        ? "bg-orange-50 text-orange-600"
+                        : "bg-slate-100 text-slate-500"
+                  }`}
+                >
                   {video.status.replace("_", " ")}
                 </span>
               </div>
-              {video.feedback && <p className="mt-2 rounded-xl bg-white/[0.04] p-2.5 text-[11px] leading-relaxed text-white/60">{video.feedback}</p>}
-              <Button variant="ghost" onClick={() => open(video)} className="mt-1 h-8 px-0 text-[10px] font-semibold text-cyan-300 hover:bg-transparent">
+              {video.feedback && (
+                <p className="mt-2 rounded-xl bg-slate-50 p-2.5 text-[11.5px] leading-relaxed text-slate-600">{video.feedback}</p>
+              )}
+              <Button
+                variant="ghost"
+                onClick={() => open(video)}
+                className="mt-1 h-8 px-0 text-[11px] font-semibold text-emerald-600 hover:bg-transparent hover:text-emerald-700"
+              >
                 Watch submission
               </Button>
             </GlassCard>
@@ -91,6 +105,6 @@ export const Route = createFileRoute("/_authed/_app/gym/progress")({
 
 function ProgressPage() {
   const { user, isLoadingAuth } = useAuth();
-  if (isLoadingAuth || !user) return <div className="h-40 animate-pulse rounded-[26px] bg-white/5" />;
+  if (isLoadingAuth || !user) return <LoadingBlock />;
   return <WorkoutProgress user={user} />;
 }

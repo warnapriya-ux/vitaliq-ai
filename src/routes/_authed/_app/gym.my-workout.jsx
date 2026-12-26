@@ -8,10 +8,14 @@ import { signUri, uploadPrivate } from "@/lib/files";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import GlassCard from "@/components/vitaliq/GlassCard";
 import SelectSheet from "@/components/vitaliq/SelectSheet";
+import EmptyState from "@/components/vitaliq/ui/EmptyState";
+import LoadingBlock from "@/components/vitaliq/ui/LoadingBlock";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+
+const fieldLabel = "text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500";
 
 export default function MyWorkout({ user }) {
   const [link, setLink] = useState(null);
@@ -83,53 +87,61 @@ export default function MyWorkout({ user }) {
     <div className="space-y-4">
       <SubPageHeader title="My workout" subtitle="Plan & coach review" />
 
-      <GlassCard className="p-4">
-        <p className="text-[9px] uppercase tracking-[0.2em] text-white/35">Your instructor</p>
+      <GlassCard>
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">Your instructor</p>
         {link ? (
-          <div className="mt-1 flex items-center justify-between gap-3">
+          <div className="mt-1.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate font-heading text-sm font-semibold text-white">{link.instructor_name}</p>
-              <p className="text-[11px] text-white/40">Connected {link.started_on}</p>
+              <p className="truncate font-heading text-[14px] font-bold text-slate-900">{link.instructor_name}</p>
+              <p className="text-[11.5px] text-slate-500">Connected {link.started_on}</p>
             </div>
-            <span className="rounded-full bg-emerald-400/12 px-2.5 py-1 text-[10px] font-semibold text-emerald-300">Active</span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-semibold text-emerald-700">Active</span>
           </div>
         ) : (
-          <div className="mt-1">
-            <p className="text-xs text-white/45">You are training with the AI coach. Connect a gym instructor for a human plan.</p>
-            <Link to="/gym/find" className="mt-2 inline-flex text-xs font-semibold text-cyan-300">Find a gym instructor →</Link>
+          <div className="mt-1.5">
+            <p className="text-[12.5px] leading-relaxed text-slate-500">
+              You are training with the AI coach. Connect a gym instructor for a human plan.
+            </p>
+            <Link to="/gym/find" className="mt-2 inline-flex text-[12.5px] font-semibold text-emerald-600">
+              Find a gym instructor →
+            </Link>
           </div>
         )}
       </GlassCard>
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-[26px] bg-white/5" />
+        <LoadingBlock className="h-48" />
       ) : current ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.2em] text-white/35">{current.status === "approved" ? "Approved plan" : "Draft plan"}</p>
-              <h2 className="font-heading text-lg font-semibold text-white">{current.title}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                {current.status === "approved" ? "Approved plan" : "Draft plan"}
+              </p>
+              <h2 className="font-heading text-[18px] font-bold text-slate-900">{current.title}</h2>
             </div>
-            <span className="rounded-full bg-cyan-400/10 px-2.5 py-1 text-[10px] text-cyan-300">
+            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] font-semibold text-slate-500">
               {current.days?.length ?? 0} days
             </span>
           </div>
-          {current.summary && <p className="text-xs leading-relaxed text-white/50">{current.summary}</p>}
+          {current.summary && <p className="text-[12.5px] leading-relaxed text-slate-500">{current.summary}</p>}
           {(current.days || []).map((day) => (
-            <GlassCard key={day.day} className="p-4">
+            <GlassCard key={day.day}>
               <div className="flex items-center gap-2">
-                <CalendarCheck className="h-4 w-4 text-cyan-300" />
-                <p className="font-heading text-sm font-semibold text-white">{day.day}</p>
-                <span className="ml-auto text-[10px] uppercase tracking-wider text-white/35">{day.focus}</span>
+                <CalendarCheck className="h-4 w-4 text-emerald-600" />
+                <p className="font-heading text-[14px] font-bold text-slate-900">{day.day}</p>
+                <span className="ml-auto text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{day.focus}</span>
               </div>
               <ul className="mt-2.5 space-y-2">
                 {(day.exercises || []).map((exerciseItem, index) => (
-                  <li key={`${day.day}-${index}`} className="rounded-xl bg-white/[0.03] p-2.5">
+                  <li key={`${day.day}-${index}`} className="rounded-2xl bg-slate-50 p-2.5">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[12px] font-medium text-white/85">{exerciseItem.name}</p>
-                      <p className="shrink-0 text-[10px] text-cyan-300">{exerciseItem.sets} × {exerciseItem.reps}</p>
+                      <p className="text-[12.5px] font-medium text-slate-800">{exerciseItem.name}</p>
+                      <p className="shrink-0 text-[11px] font-semibold text-emerald-600">
+                        {exerciseItem.sets} × {exerciseItem.reps}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-[10px] text-white/35">
+                    <p className="mt-0.5 text-[11px] text-slate-500">
                       Rest {exerciseItem.rest}
                       {exerciseItem.notes ? ` · ${exerciseItem.notes}` : ""}
                       {exerciseItem.ai_generated ? " · AI suggested" : ""}
@@ -141,18 +153,15 @@ export default function MyWorkout({ user }) {
           ))}
         </div>
       ) : (
-        <GlassCard className="text-center">
-          <p className="font-heading text-sm font-semibold text-white">No plan yet</p>
-          <p className="mt-1 text-xs text-white/40">Your instructor's plan appears here once it is approved.</p>
-        </GlassCard>
+        <EmptyState title="No plan yet" description="Your instructor's plan appears here once it is approved." />
       )}
 
-      <GlassCard className="space-y-3 p-4" id="upload">
+      <GlassCard className="space-y-3" id="upload">
         <div className="flex items-center gap-2">
-          <Upload className="h-4 w-4 text-cyan-300" />
-          <p className="font-heading text-sm font-semibold text-white">Upload workout video</p>
+          <Upload className="h-4 w-4 text-emerald-600" />
+          <p className="font-heading text-[15px] font-bold text-slate-900">Upload workout video</p>
         </div>
-        <p className="text-[11px] leading-relaxed text-white/45">
+        <p className="text-[11.5px] leading-relaxed text-slate-500">
           Record a set and send it to your instructor for a technique review. Videos are stored privately.
         </p>
         <SelectSheet
@@ -176,9 +185,8 @@ export default function MyWorkout({ user }) {
           value={exercise}
           onChange={(event) => setExercise(event.target.value)}
           placeholder="Or type the exercise, e.g. Back squat"
-          className="border-white/10 bg-[#0b1220] text-white"
         />
-        <label className="flex h-11 cursor-pointer items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.03] text-xs text-white/50">
+        <label className="flex h-11 cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[12px] text-slate-500 transition hover:border-emerald-300 hover:text-slate-700">
           {file ? file.name : "Attach video file"}
           <input
             type="file"
@@ -188,37 +196,48 @@ export default function MyWorkout({ user }) {
           />
         </label>
         <div className="space-y-1.5">
-          <Label className="text-[11px] text-white/50">Note for your instructor</Label>
+          <Label className={fieldLabel}>Note for your instructor</Label>
           <Textarea
             rows={2}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="Felt my lower back rounding on the last reps."
-            className="border-white/10 bg-[#0b1220] text-white"
           />
         </div>
-        <Button onClick={submitVideo} disabled={saving} className="h-11 w-full rounded-xl bg-cyan-400 text-sm font-semibold text-slate-950 hover:bg-cyan-300">
+        <Button
+          onClick={submitVideo}
+          disabled={saving}
+          className="h-11 w-full rounded-full bg-emerald-500 text-[13.5px] font-semibold text-white hover:bg-emerald-600"
+        >
           {saving ? "Uploading…" : "Submit to instructor"}
         </Button>
       </GlassCard>
 
       <div className="space-y-2">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-white/30">Your submissions</p>
-        {videos.length === 0 && <p className="text-xs text-white/35">No videos submitted yet.</p>}
+        <p className="px-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">Your submissions</p>
+        {videos.length === 0 && <p className="text-[12px] text-slate-500">No videos submitted yet.</p>}
         {videos.map((video) => (
-          <div key={video.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <div key={video.id} className="rounded-2xl bg-white p-3.5 ring-1 ring-slate-900/5">
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-[12px] font-medium text-white/85">{video.exercise}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
-                video.status === "approved" ? "bg-emerald-400/12 text-emerald-300"
-                  : video.status === "needs_work" ? "bg-amber-400/12 text-amber-300"
-                    : "bg-white/[0.07] text-white/50"
-              }`}>
+              <p className="truncate text-[12.5px] font-semibold text-slate-900">{video.exercise}</p>
+              <span
+                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  video.status === "approved"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : video.status === "needs_work"
+                      ? "bg-orange-50 text-orange-600"
+                      : "bg-slate-100 text-slate-500"
+                }`}
+              >
                 {video.status.replace("_", " ")}
               </span>
             </div>
-            {video.feedback && <p className="mt-1.5 rounded-xl bg-white/[0.04] p-2 text-[11px] text-white/60">{video.feedback}</p>}
-            <button onClick={() => play(video)} className="mt-1.5 text-[10px] font-semibold text-cyan-300">Open video</button>
+            {video.feedback && (
+              <p className="mt-1.5 rounded-xl bg-slate-50 p-2.5 text-[11.5px] leading-relaxed text-slate-600">{video.feedback}</p>
+            )}
+            <button onClick={() => play(video)} className="mt-1.5 text-[11px] font-semibold text-emerald-600">
+              Open video
+            </button>
           </div>
         ))}
       </div>
@@ -233,6 +252,6 @@ export const Route = createFileRoute("/_authed/_app/gym/my-workout")({
 
 function MyWorkoutPage() {
   const { user, isLoadingAuth } = useAuth();
-  if (isLoadingAuth || !user) return <div className="h-40 animate-pulse rounded-[26px] bg-white/5" />;
+  if (isLoadingAuth || !user) return <LoadingBlock />;
   return <MyWorkout user={user} />;
 }

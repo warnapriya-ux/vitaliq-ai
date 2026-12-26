@@ -11,10 +11,10 @@ export default function ExercisePicker({ value, onChange, disabled }) {
             type="button"
             disabled={disabled}
             onClick={() => onChange(exercise.id)}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-medium transition ${
+            className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-semibold transition ${
               active
-                ? "border-cyan-300/50 bg-cyan-400/15 text-cyan-100"
-                : "border-white/10 bg-white/[0.03] text-white/50 hover:text-white"
+                ? "bg-emerald-500 text-white shadow-sm"
+                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:text-slate-900"
             } disabled:opacity-40`}
           >
             {exercise.name}

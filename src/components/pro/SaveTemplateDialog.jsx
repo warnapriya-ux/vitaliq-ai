@@ -24,7 +24,7 @@ export default function SaveTemplateDialog({ open, onOpenChange, defaultName, on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm border-white/10 bg-[#0b1220] text-white">
+      <DialogContent className="light-page max-w-sm border-white/10 bg-[#0b1220] text-white">
         <DialogHeader>
           <DialogTitle className="text-sm">Save as template</DialogTitle>
         </DialogHeader>

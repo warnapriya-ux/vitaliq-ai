@@ -148,12 +148,12 @@ export default function LiveTrainer() {
       <ExercisePicker value={exerciseId} onChange={setExerciseId} disabled={running} />
 
       {camError ? (
-        <GlassCard className="border-amber-300/25 bg-amber-400/[0.07]">
-          <p className="text-[12px] font-semibold text-amber-100">Camera unavailable</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-white/60">{camError}</p>
+        <GlassCard className="bg-orange-50 ring-orange-100">
+          <p className="text-[13px] font-semibold text-slate-900">Camera unavailable</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-slate-600">{camError}</p>
           <Link
             to="/trainer/video"
-            className="mt-3 inline-flex rounded-full bg-cyan-400 px-3.5 py-1.5 text-[11px] font-semibold text-slate-950"
+            className="mt-3 inline-flex rounded-full bg-emerald-500 px-3.5 py-2 text-[11.5px] font-semibold text-white"
           >
             Upload a video instead
           </Link>
@@ -181,7 +181,7 @@ export default function LiveTrainer() {
               <button
                 type="button"
                 onClick={start}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-cyan-400 px-4 py-3 text-[12px] font-semibold text-slate-950"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-[13px] font-semibold text-white shadow-sm"
               >
                 <Camera className="h-4 w-4" /> Start form check
               </button>
@@ -190,14 +190,14 @@ export default function LiveTrainer() {
               type="button"
               onClick={() => setVoice((value) => !value)}
               aria-label={voice ? "Mute voice coach" : "Unmute voice coach"}
-              className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/60"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200"
             >
-              {voice ? <Volume2 className="h-4 w-4 text-cyan-300" /> : <VolumeX className="h-4 w-4" />}
+              {voice ? <Volume2 className="h-4 w-4 text-emerald-600" /> : <VolumeX className="h-4 w-4" />}
             </button>
           </div>
 
           {running && <TrainerHud live={live} exercise={exercise} />}
-          {!running && !summary && <p className="px-1 text-[11px] leading-relaxed text-white/40">{exercise.brief}</p>}
+          {!running && !summary && <p className="px-1 text-[12px] leading-relaxed text-slate-500">{exercise.brief}</p>}
         </>
       )}
 
