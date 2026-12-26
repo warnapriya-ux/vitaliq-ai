@@ -1,3 +1,14 @@
+// The two product tracks a plan can be sold on. "bundle" covers both.
+export const TRACKS = [
+  { id: "fitness", label: "Fitness track", short: "Fitness" },
+  { id: "nutrition", label: "Nutrition track", short: "Nutrition" },
+  { id: "bundle", label: "Both tracks", short: "Both" },
+];
+
+export function trackLabel(trackId) {
+  return TRACKS.find((track) => track.id === trackId)?.label ?? "Both tracks";
+}
+
 export const CYCLES = [
   { id: "monthly", label: "Monthly", months: 1 },
   { id: "quarterly", label: "Quarterly", months: 3 },

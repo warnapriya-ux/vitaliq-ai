@@ -12,6 +12,21 @@
     "description": {
       "type": "string"
     },
+    "track": {
+      "type": "string",
+      "description": "Which product track this plan is sold on",
+      "enum": [
+        "fitness",
+        "nutrition",
+        "bundle"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "bundle"
+    },
     "currency": {
       "type": "string",
       "default": "USD"

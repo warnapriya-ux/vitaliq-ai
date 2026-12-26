@@ -1,3 +1,5 @@
+import { TRACKS } from "@/lib/pricing";
+
 const FIELD =
   "h-9 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-[12px] text-white placeholder:text-white/25 focus:border-cyan-400/50 focus:outline-none";
 const LABEL = "text-[10px] uppercase tracking-[0.14em] text-white/45";
@@ -51,6 +53,16 @@ export default function PlanForm({ draft, onChange, isNew }) {
             onChange={text("description")}
             placeholder="What this plan gives a member"
           />
+        </label>
+        <label className="block sm:col-span-2">
+          <span className={LABEL}>Track</span>
+          <select className={`${FIELD} mt-1`} value={draft.track ?? "bundle"} onChange={text("track")}>
+            {TRACKS.map((track) => (
+              <option key={track.id} value={track.id}>
+                {track.label}
+              </option>
+            ))}
+          </select>
         </label>
       </section>
 

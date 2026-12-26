@@ -7,7 +7,7 @@ import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { cancelMySubscription, requestSubscription } from "@/lib/billing-fns";
 import { PLAN_TIERS, formatDate } from "@/lib/health";
-import { CYCLES, cycleNoun, perMonth, quoteFor } from "@/lib/pricing";
+import { CYCLES, cycleNoun, perMonth, quoteFor, trackLabel } from "@/lib/pricing";
 
 export const Route = createFileRoute("/_authed/_app/plans")({
   head: () => ({ meta: [{ title: "VITALIQ AI — Subscription plans" }] }),
@@ -203,6 +203,11 @@ function PlansPage() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-heading text-[16px] font-bold text-slate-900">{row.name}</p>
+                    {row.track && row.track !== "bundle" && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-slate-500">
+                        {trackLabel(row.track)}
+                      </span>
+                    )}
                     {featured && (
                       <span className="flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
                         <Crown className="h-2.5 w-2.5" /> Popular

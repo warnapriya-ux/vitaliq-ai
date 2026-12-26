@@ -7,11 +7,13 @@ import StatusPill from "@/components/console/StatusPill";
 import PlanForm from "@/components/console/pricing/PlanForm";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/health";
+import { TRACKS, trackLabel } from "@/lib/pricing";
 
 const EMPTY = {
   plan: "",
   name: "",
   description: "",
+  track: "bundle",
   currency: "USD",
   monthly: 0,
   quarterly: 0,
@@ -50,6 +52,7 @@ export default function PlanPriceEditor() {
   const [draft, setDraft] = useState(null);
   const [isNew, setIsNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [track, setTrack] = useState("all");
 
   const load = useCallback(async () => {
     const [plans, changes] = await Promise.all([
@@ -71,7 +74,7 @@ export default function PlanPriceEditor() {
 
   function startNew() {
     setIsNew(true);
-    setDraft({ ...EMPTY, sort_order: rows.length + 1 });
+    setDraft({ ...EMPTY, track: track === "all" ? "bundle" : track, sort_order: rows.length + 1 });
   }
 
   function change(key, value) {
@@ -93,6 +96,7 @@ export default function PlanPriceEditor() {
       plan: id,
       name: String(draft.name).trim(),
       description: draft.description || "",
+      track: draft.track || "bundle",
       currency: (draft.currency || "USD").toUpperCase(),
       monthly: Number(draft.monthly) || 0,
       quarterly: Number(draft.quarterly) || 0,
@@ -170,6 +174,8 @@ export default function PlanPriceEditor() {
     }
   }
 
+  const visibleRows = track === "all" ? rows : rows.filter((row) => (row.track || "bundle") === track);
+
   return (
     <div className="space-y-4">
       <Panel
@@ -185,8 +191,22 @@ export default function PlanPriceEditor() {
           </Button>
         }
       >
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {[{ id: "all", short: "All plans" }, ...TRACKS].map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setTrack(option.id)}
+              className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] transition ${
+                track === option.id ? "bg-white/15 text-white" : "text-white/40 hover:text-white/70"
+              }`}
+            >
+              {option.short}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-2">
-          {rows.map((row) => (
+          {visibleRows.map((row) => (
             <button
               key={row.id}
               type="button"
@@ -197,11 +217,18 @@ export default function PlanPriceEditor() {
                   : "border border-white/15 text-white/65 hover:bg-white/5"
               }`}
             >
+              <span className="text-[9px] font-medium uppercase tracking-wider opacity-60">
+                {TRACKS.find((entry) => entry.id === (row.track || "bundle"))?.short}
+              </span>
               {row.name || row.plan}
               <StatusPill tone={row.status === "inactive" ? "gray" : "green"}>{row.status || "active"}</StatusPill>
             </button>
           ))}
-          {rows.length === 0 && <p className="text-xs text-white/35">No plans yet. Create the first one.</p>}
+          {visibleRows.length === 0 && (
+            <p className="text-xs text-white/35">
+              {rows.length === 0 ? "No plans yet. Create the first one." : "No plans on this track yet."}
+            </p>
+          )}
         </div>
       </Panel>
 

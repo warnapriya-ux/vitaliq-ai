@@ -16,7 +16,9 @@ function PricingPage() {
       <header>
         <p className="text-[12px] uppercase tracking-[0.24em] text-white/60">Super admin</p>
         <h1 className="mt-1.5 font-heading text-2xl font-semibold text-white">Plan pricing</h1>
-        <p className="mt-1 text-xs text-white/40">Control what members pay per month, quarter and year.</p>
+        <p className="mt-1 text-xs text-white/40">
+          Create and edit the plans sold on the fitness and nutrition tracks, with every billing cycle.
+        </p>
       </header>
       <PlanPriceEditor />
     </div>
