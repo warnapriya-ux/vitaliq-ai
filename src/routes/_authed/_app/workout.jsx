@@ -29,6 +29,8 @@ function WorkoutPage() {
 
   const items = planItems(workout);
   const doneNow = done ?? (log?.workout_done ? items.map((_, i) => i) : []);
+  // Rough burn estimate from the session length: about 60 kcal per planned move.
+  const estimate = Math.max(120, items.length * 60);
 
   useEffect(() => setLog(today), [today]);
 
@@ -53,20 +55,38 @@ function WorkoutPage() {
 
   const videoFor = (exerciseId) => media[exerciseId] || DEMO_VIDEOS[exerciseId];
 
+  async function saveWorkout() {
+    if (!profile) return;
+    try {
+      if (log) {
+        setLog(await base44.entities.DailyLog.update(log.id, { workout_done: true, calories_burned: estimate }));
+      } else {
+        setLog(
+          await base44.entities.DailyLog.create({
+            profile_id: profile.id,
+            log_date: todayISO(),
+            workout_done: true,
+            calories_burned: estimate,
+          }),
+        );
+      }
+      await reload();
+      toast.success("Workout complete. Nice work!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Could not save your workout.");
+    }
+  }
+
   async function toggle(index) {
     const next = doneNow.includes(index) ? doneNow.filter((i) => i !== index) : [...doneNow, index];
     setDone(next);
-    if (!profile) return;
-    if (next.length === items.length && items.length > 0) {
-      try {
-        if (log) setLog(await base44.entities.DailyLog.update(log.id, { workout_done: true, calories_burned: 380 }));
-        else setLog(await base44.entities.DailyLog.create({ profile_id: profile.id, log_date: todayISO(), workout_done: true, calories_burned: 380 }));
-        toast.success("Workout complete. Nice work!");
-      } catch (error) {
-        console.error(error);
-        toast.error("Could not save your workout.");
-      }
-    }
+    if (next.length === items.length && items.length > 0) await saveWorkout();
+  }
+
+  async function finish() {
+    setDone(items.map((_, index) => index));
+    await saveWorkout();
   }
 
   async function regenerate() {
@@ -227,9 +247,19 @@ function WorkoutPage() {
           </ul>
         </GlassCard>
 
+        <button
+          type="button"
+          onClick={finish}
+          disabled={items.length === 0 || Boolean(log?.workout_done)}
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-emerald-500 py-3 text-[13px] font-semibold text-white transition active:scale-[0.99] disabled:bg-slate-200 disabled:text-slate-500"
+        >
+          <Flame className="h-4 w-4" />
+          {log?.workout_done ? "Workout logged for today" : "Finish workout"}
+        </button>
+
         <div className="flex items-center gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-[11px] text-amber-800 ring-1 ring-amber-100">
           <Flame className="h-4 w-4 text-amber-500" />
-          Estimated burn 380 kcal · logged automatically when you finish every exercise.
+          Estimated burn {estimate} kcal · logged automatically when you finish every exercise.
         </div>
       </div>
     </PullToRefresh>

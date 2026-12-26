@@ -42,6 +42,20 @@ function SubscriptionsPage() {
         patch.renews_on = addMonthsISO(monthsFor(sub.billing_cycle));
       }
       await base44.entities.Subscription.update(sub.id, patch);
+      // Activating a paid plan records the payment that was verified.
+      if (status === "active" && sub.status !== "active" && sub.plan !== "free" && Number(sub.amount) > 0) {
+        await base44.entities.Payment.create({
+          user_name: sub.user_name,
+          user_email: sub.user_email,
+          plan: sub.plan,
+          amount: Number(sub.amount),
+          currency: sub.currency || "USD",
+          status: "paid",
+          method: "Manual confirmation",
+          paid_on: todayISO(),
+          reference: `VQ-${String(Date.now()).slice(-6)}`,
+        });
+      }
       await load();
       toast.success(`${sub.user_name || sub.user_email} is now ${status}`);
     } catch (error) {

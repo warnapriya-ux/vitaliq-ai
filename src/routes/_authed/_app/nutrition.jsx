@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageTitle from "@/components/vitaliq/PageTitle";
 import GlassCard from "@/components/vitaliq/GlassCard";
+import CalorieSummary from "@/components/nutrition/CalorieSummary";
 import PullToRefresh from "@/components/vitaliq/PullToRefresh";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { generateHealthPlan } from "@/lib/server-fns";
@@ -15,6 +16,9 @@ export const Route = createFileRoute("/_authed/_app/nutrition")({
   head: () => ({ meta: [{ title: "VITALIQ Nutrition — AI dietitian" }] }),
   component: NutritionPage,
 });
+
+// Meal calories live in the plan item's meta line, e.g. "8:00 AM · 420 kcal".
+const kcalOf = (item) => Number((String(item?.meta ?? "").match(/(\d+)\s*kcal/i) || [])[1]) || 0;
 
 function NutritionPage() {
   const { profile, diet, today, measurements, user, reload } = useVitaliq();
@@ -28,6 +32,10 @@ function NutritionPage() {
   const eatenCount = items.length ? Math.min(items.length, Math.round(((log?.diet_adherence ?? 0) / 100) * items.length)) : 0;
   const eatenNow = eaten ?? Array.from({ length: eatenCount }, (_, i) => i);
 
+  const target = Number(diet?.calories_target) || 0;
+  const eatenCalories = eatenNow.reduce((total, index) => total + kcalOf(items[index]), 0);
+  const remainingCalories = Math.max(0, target - eatenCalories);
+
   useEffect(() => setLog(today), [today]);
 
   async function saveLog(patch) {
@@ -39,14 +47,16 @@ function NutritionPage() {
       const created = await base44.entities.DailyLog.create({ ...patch, profile_id: profile.id, log_date: todayISO() });
       setLog(created);
     }
+    await reload();
   }
 
   async function toggleMeal(index) {
     const next = eatenNow.includes(index) ? eatenNow.filter((i) => i !== index) : [...eatenNow, index];
     setEaten(next);
     const pct = items.length ? Math.round((next.length / items.length) * 100) : 0;
+    const kcal = next.reduce((total, index) => total + kcalOf(items[index]), 0);
     try {
-      await saveLog({ diet_adherence: pct });
+      await saveLog({ diet_adherence: pct, calories_in: kcal });
     } catch (error) {
       console.error(error);
       toast.error("Could not update your adherence.");
@@ -143,6 +153,14 @@ function NutritionPage() {
             </p>
           )}
         </GlassCard>
+
+        <CalorieSummary
+          target={target}
+          eaten={eatenCalories}
+          remaining={remainingCalories}
+          mealsLogged={eatenNow.length}
+          mealsTotal={items.length}
+        />
 
         <GlassCard>
           <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
