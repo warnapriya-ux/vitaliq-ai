@@ -1,0 +1,47 @@
+{
+  "name": "PricingHistory",
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "string"
+    },
+    "plan_name": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "changed_by": {
+      "type": "string"
+    },
+    "changed_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan",
+    "summary"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

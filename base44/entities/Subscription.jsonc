@@ -10,20 +10,7 @@
     },
     "plan": {
       "type": "string",
-      "enum": [
-        "free",
-        "basic",
-        "premium",
-        "professional",
-        "family"
-      ],
-      "enumColors": [
-        "gray",
-        "blue",
-        "purple",
-        "pink",
-        "yellow"
-      ]
+      "description": "Plan id from PlanPrice at the time of purchase"
     },
     "status": {
       "type": "string",
@@ -45,16 +32,19 @@
       "enum": [
         "monthly",
         "quarterly",
+        "six_month",
         "annual"
       ],
       "enumColors": [
         "blue",
         "purple",
+        "pink",
         "green"
       ]
     },
     "amount": {
-      "type": "number"
+      "type": "number",
+      "description": "Price agreed at purchase; renewals keep this until the plan changes"
     },
     "currency": {
       "type": "string"

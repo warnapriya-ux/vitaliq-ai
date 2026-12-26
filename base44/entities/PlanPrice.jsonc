@@ -4,20 +4,13 @@
   "properties": {
     "plan": {
       "type": "string",
-      "enum": [
-        "free",
-        "basic",
-        "premium",
-        "professional",
-        "family"
-      ],
-      "enumColors": [
-        "gray",
-        "blue",
-        "purple",
-        "pink",
-        "yellow"
-      ]
+      "description": "Stable plan id, e.g. premium"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
     },
     "currency": {
       "type": "string",
@@ -29,12 +22,70 @@
     "quarterly": {
       "type": "number"
     },
+    "six_month": {
+      "type": "number"
+    },
     "annual": {
+      "type": "number"
+    },
+    "trial_days": {
+      "type": "number"
+    },
+    "discount_percent": {
+      "type": "number"
+    },
+    "promo_price": {
+      "type": "number"
+    },
+    "promo_starts": {
+      "type": "string"
+    },
+    "promo_ends": {
+      "type": "string"
+    },
+    "setup_fee": {
+      "type": "number"
+    },
+    "tax_percent": {
+      "type": "number"
+    },
+    "ai_limit": {
+      "type": "number"
+    },
+    "workout_limit": {
+      "type": "number"
+    },
+    "max_devices": {
+      "type": "number"
+    },
+    "nutrition_features": {
+      "type": "string"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    },
+    "sort_order": {
       "type": "number"
     }
   },
   "required": [
-    "plan"
+    "plan",
+    "name"
   ],
   "rls": {
     "read": {},

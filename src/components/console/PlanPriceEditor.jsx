@@ -1,143 +1,256 @@
-import { useEffect, useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import Panel from "@/components/console/Panel";
-import { PLAN_TIERS } from "@/lib/health";
-import { CYCLES, amountFor, perMonth } from "@/lib/pricing";
+import StatusPill from "@/components/console/StatusPill";
+import PlanForm from "@/components/console/pricing/PlanForm";
+import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/health";
 
-const FIELDS = ["monthly", "quarterly", "annual"];
+const EMPTY = {
+  plan: "",
+  name: "",
+  description: "",
+  currency: "USD",
+  monthly: 0,
+  quarterly: 0,
+  six_month: 0,
+  annual: 0,
+  trial_days: 0,
+  discount_percent: 0,
+  promo_price: 0,
+  promo_starts: "",
+  promo_ends: "",
+  setup_fee: 0,
+  tax_percent: 0,
+  ai_limit: 0,
+  workout_limit: 0,
+  max_devices: 0,
+  nutrition_features: "",
+  features: [],
+  status: "active",
+  sort_order: 99,
+};
+
+const TRACKED = {
+  monthly: "Monthly",
+  quarterly: "Quarterly",
+  six_month: "6 months",
+  annual: "Annual",
+  promo_price: "Promo price",
+  discount_percent: "Discount %",
+  setup_fee: "Setup fee",
+  tax_percent: "Tax %",
+};
 
 export default function PlanPriceEditor() {
-  const [rows, setRows] = useState(null);
-  const [savingId, setSavingId] = useState("");
+  const [rows, setRows] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [draft, setDraft] = useState(null);
+  const [isNew, setIsNew] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    load().catch((error) => {
-      console.error(error);
-      setRows([]);
-    });
+  const load = useCallback(async () => {
+    const [plans, changes] = await Promise.all([
+      base44.entities.PlanPrice.list({ sort: "sort_order", limit: 50 }),
+      base44.entities.PricingHistory.list({ sort: "-changed_at", limit: 8 }),
+    ]);
+    setRows(plans.items ?? []);
+    setHistory(changes.items ?? []);
   }, []);
 
-  async function load() {
-    const page = await base44.entities.PlanPrice.list({ limit: 50 });
-    const existing = page.items ?? [];
-    const missing = PLAN_TIERS.filter((tier) => !existing.some((row) => row.plan === tier.id));
-    const created = [];
-    for (const tier of missing) {
-      created.push(
-        await base44.entities.PlanPrice.create({
-          plan: tier.id,
-          currency: "USD",
-          monthly: tier.price,
-          quarterly: Math.round(tier.price * 3 * 0.9),
-          annual: Math.round(tier.price * 12 * 0.75),
-        }),
-      );
+  useEffect(() => {
+    load().catch((error) => console.error(error));
+  }, [load]);
+
+  function choose(row) {
+    setIsNew(false);
+    setDraft({ ...EMPTY, ...row });
+  }
+
+  function startNew() {
+    setIsNew(true);
+    setDraft({ ...EMPTY, sort_order: rows.length + 1 });
+  }
+
+  function change(key, value) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  async function save() {
+    if (!draft) return;
+    const id = String(draft.plan || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_");
+    if (!id || !String(draft.name || "").trim()) {
+      toast.error("A plan needs an id and a name.");
+      return;
     }
-    const order = PLAN_TIERS.map((tier) => tier.id);
-    setRows([...existing, ...created].sort((a, b) => order.indexOf(a.plan) - order.indexOf(b.plan)));
-  }
 
-  function update(id, field, value) {
-    setRows((current) => current.map((row) => (row.id === id ? { ...row, [field]: value } : row)));
-  }
+    const payload = {
+      plan: id,
+      name: String(draft.name).trim(),
+      description: draft.description || "",
+      currency: (draft.currency || "USD").toUpperCase(),
+      monthly: Number(draft.monthly) || 0,
+      quarterly: Number(draft.quarterly) || 0,
+      six_month: Number(draft.six_month) || 0,
+      annual: Number(draft.annual) || 0,
+      trial_days: Number(draft.trial_days) || 0,
+      discount_percent: Number(draft.discount_percent) || 0,
+      promo_price: Number(draft.promo_price) || 0,
+      promo_starts: draft.promo_starts || "",
+      promo_ends: draft.promo_ends || "",
+      setup_fee: Number(draft.setup_fee) || 0,
+      tax_percent: Number(draft.tax_percent) || 0,
+      ai_limit: Number(draft.ai_limit) || 0,
+      workout_limit: Number(draft.workout_limit) || 0,
+      max_devices: Number(draft.max_devices) || 0,
+      nutrition_features: draft.nutrition_features || "",
+      features: (draft.features ?? []).map((line) => String(line).trim()).filter(Boolean),
+      status: draft.status === "inactive" ? "inactive" : "active",
+      sort_order: Number(draft.sort_order) || 99,
+    };
 
-  async function save(row) {
-    setSavingId(row.id);
+    setSaving(true);
     try {
-      await base44.entities.PlanPrice.update(row.id, {
-        currency: (row.currency || "USD").toUpperCase(),
-        monthly: Number(row.monthly) || 0,
-        quarterly: Number(row.quarterly) || 0,
-        annual: Number(row.annual) || 0,
-      });
-      toast.success(`${row.plan} pricing saved`);
+      const existing = rows.find((row) => row.plan === id) ?? null;
+      if (existing) await base44.entities.PlanPrice.update(existing.id, payload);
+      else await base44.entities.PlanPrice.create(payload);
+
+      const changes = existing
+        ? Object.keys(TRACKED)
+            .filter((key) => String(existing[key] ?? "") !== String(payload[key] ?? ""))
+            .map((key) => `${TRACKED[key]} ${existing[key] ?? 0} → ${payload[key]}`)
+            .join("; ")
+        : "Plan created";
+
+      if (changes) {
+        await base44.entities.PricingHistory.create({
+          plan: id,
+          plan_name: payload.name,
+          summary: changes,
+          changed_by: "VITALIQ Command",
+          changed_at: new Date().toISOString(),
+        });
+      }
+
       await load();
+      setIsNew(false);
+      setDraft({ ...EMPTY, ...payload });
+      toast.success(existing ? "Pricing saved" : "Plan created");
     } catch (error) {
       console.error(error);
-      toast.error("Could not save the pricing.");
+      toast.error("Could not save this plan.");
     } finally {
-      setSavingId("");
+      setSaving(false);
     }
   }
 
-  if (rows === null) {
-    return (
-      <Panel title="Plan pricing">
-        <div className="flex items-center gap-2 py-4 text-[12px] text-white/40">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading prices
-        </div>
-      </Panel>
-    );
+  async function remove() {
+    const existing = rows.find((row) => row.plan === draft?.plan);
+    if (!existing) return;
+    try {
+      await base44.entities.PlanPrice.delete(existing.id);
+      await base44.entities.PricingHistory.create({
+        plan: existing.plan,
+        plan_name: existing.name,
+        summary: "Plan deleted",
+        changed_by: "VITALIQ Command",
+        changed_at: new Date().toISOString(),
+      });
+      setDraft(null);
+      await load();
+      toast.success("Plan deleted");
+    } catch (error) {
+      console.error(error);
+      toast.error("Could not delete this plan.");
+    }
   }
 
   return (
-    <Panel
-      title="Plan pricing"
-      subtitle="Set what members are charged for each billing cycle. New requests use these amounts."
-    >
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] text-left text-[12px]">
-          <thead>
-            <tr className="text-[11px] uppercase tracking-wider text-white/55">
-              <th className="pb-2 font-medium">Plan</th>
-              {CYCLES.map((cycle) => (
-                <th key={cycle.id} className="pb-2 font-medium">{cycle.label}</th>
-              ))}
-              <th className="pb-2 font-medium">Currency</th>
-              <th className="pb-2 font-medium" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id} className="border-t border-white/5 text-white/70">
-                <td className="py-2.5 pr-3">
-                  <p className="capitalize text-white">{row.plan}</p>
-                  <p className="text-[12px] text-white/60">
-                    {amountFor(row, null, "annual") > 0
-                      ? `$${perMonth(row.annual ?? 0, "annual")}/mo if billed yearly`
-                      : "No charge"}
-                  </p>
-                </td>
-                {FIELDS.map((field) => (
-                  <td key={field} className="py-2.5 pr-3">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={row[field] ?? 0}
-                      onChange={(event) => update(row.id, field, event.target.value)}
-                      className="h-9 w-24 rounded-lg border border-white/10 bg-[#0b1220] px-2 text-[12px] text-white/80"
-                    />
-                  </td>
-                ))}
-                <td className="py-2.5 pr-3">
-                  <input
-                    value={row.currency || "USD"}
-                    onChange={(event) => update(row.id, "currency", event.target.value)}
-                    className="h-9 w-20 rounded-lg border border-white/10 bg-[#0b1220] px-2 text-[12px] uppercase text-white/80"
-                  />
-                </td>
-                <td className="py-2.5">
-                  <button
-                    type="button"
-                    disabled={savingId === row.id}
-                    onClick={() => save(row)}
-                    className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-900 disabled:opacity-50"
-                  >
-                    {savingId === row.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                    Save
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-3 text-[12px] leading-relaxed text-white/60">
-        Existing subscriptions keep the amount they were agreed at. The free plan should stay at zero.
-      </p>
-    </Panel>
+    <div className="space-y-4">
+      <Panel
+        title="Subscription plans"
+        subtitle="Every charge the customer app shows comes from these records."
+        action={
+          <Button
+            size="sm"
+            onClick={startNew}
+            className="h-8 rounded-full bg-cyan-400 px-3 text-[11px] font-semibold text-slate-950 hover:bg-cyan-300"
+          >
+            <Plus className="mr-1 h-3 w-3" /> New plan
+          </Button>
+        }
+      >
+        <div className="flex flex-wrap gap-2">
+          {rows.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              onClick={() => choose(row)}
+              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                draft?.plan === row.plan && !isNew
+                  ? "bg-cyan-400 text-slate-950"
+                  : "border border-white/15 text-white/65 hover:bg-white/5"
+              }`}
+            >
+              {row.name || row.plan}
+              <StatusPill tone={row.status === "inactive" ? "gray" : "green"}>{row.status || "active"}</StatusPill>
+            </button>
+          ))}
+          {rows.length === 0 && <p className="text-xs text-white/35">No plans yet. Create the first one.</p>}
+        </div>
+      </Panel>
+
+      {(draft || isNew) && (
+        <Panel
+          title={isNew ? "New plan" : `Edit ${draft?.name || draft?.plan}`}
+          subtitle="Prices apply to new subscriptions and renewals from the next billing period."
+          action={
+            <div className="flex gap-2">
+              {!isNew && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={remove}
+                  className="h-8 rounded-full border-white/15 bg-transparent px-3 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/10"
+                >
+                  <Trash2 className="mr-1 h-3 w-3" /> Delete
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={save}
+                disabled={saving}
+                className="h-8 rounded-full bg-cyan-400 px-3 text-[11px] font-semibold text-slate-950 hover:bg-cyan-300"
+              >
+                {saving ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Save className="mr-1 h-3 w-3" />} Save
+              </Button>
+            </div>
+          }
+        >
+          <PlanForm draft={draft} onChange={change} isNew={isNew} />
+        </Panel>
+      )}
+
+      <Panel title="Pricing history" subtitle="Every change, who made it and when">
+        <div className="space-y-1.5">
+          {history.length === 0 && <p className="text-xs text-white/35">No price changes recorded yet.</p>}
+          {history.map((entry) => (
+            <div key={entry.id} className="rounded-xl bg-white/[0.03] px-3 py-2">
+              <p className="text-[12px] text-white/75">
+                <span className="font-semibold text-white">{entry.plan_name || entry.plan}</span> · {entry.summary}
+              </p>
+              <p className="mt-0.5 text-[10px] uppercase tracking-wider text-white/30">
+                {entry.changed_by || "VITALIQ Command"} · {formatDate(entry.changed_at)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 export const CYCLES = [
   { id: "monthly", label: "Monthly", months: 1 },
   { id: "quarterly", label: "Quarterly", months: 3 },
+  { id: "six_month", label: "6 months", months: 6 },
   { id: "annual", label: "Annual", months: 12 },
 ];
 
@@ -9,7 +10,10 @@ export function monthsFor(cycleId) {
 }
 
 export function cycleNoun(cycleId) {
-  return { monthly: "per month", quarterly: "per 3 months", annual: "per year" }[cycleId] ?? "per month";
+  return (
+    { monthly: "per month", quarterly: "per 3 months", six_month: "per 6 months", annual: "per year" }[cycleId] ??
+    "per month"
+  );
 }
 
 export function addMonthsISO(months) {
@@ -18,14 +22,37 @@ export function addMonthsISO(months) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-// Price the super admin saved for this plan and cycle, falling back to the tier default.
+// The list price for one cycle, from the row the super admin maintains.
 export function amountFor(row, tier, cycleId) {
   const stored = Number(row?.[cycleId]);
   if (Number.isFinite(stored) && stored > 0) return stored;
-  const monthly = Number(tier?.price) || 0;
-  if (cycleId === "annual") return monthly * 10;
-  if (cycleId === "quarterly") return monthly * 3;
-  return monthly;
+  const monthly = Number(row?.monthly ?? tier?.price) || 0;
+  const months = monthsFor(cycleId);
+  if (months >= 12) return Math.round(monthly * 10 * 100) / 100;
+  return Math.round(monthly * months * 100) / 100;
+}
+
+export function promoActive(row, today = new Date().toISOString().slice(0, 10)) {
+  if (!row?.promo_price || Number(row.promo_price) <= 0) return false;
+  if (row.promo_starts && today < row.promo_starts) return false;
+  if (row.promo_ends && today > row.promo_ends) return false;
+  return true;
+}
+
+// Everything a member pays for one cycle: list price, promotion, discount, setup fee and tax.
+export function quoteFor(row, tier, cycleId) {
+  const list = amountFor(row, tier, cycleId);
+  const promotion = cycleId === "monthly" && promoActive(row) ? Number(row.promo_price) : null;
+  const base = promotion ?? list;
+  const discountPercent = Number(row?.discount_percent) || 0;
+  const discount = Math.round(base * (discountPercent / 100) * 100) / 100;
+  const setupFee = Number(row?.setup_fee) || 0;
+  const taxPercent = Number(row?.tax_percent) || 0;
+  const subtotal = Math.round((base - discount + setupFee) * 100) / 100;
+  const tax = Math.round(subtotal * (taxPercent / 100) * 100) / 100;
+  const total = Math.round((subtotal + tax) * 100) / 100;
+
+  return { list, base, promotion, discountPercent, discount, setupFee, taxPercent, tax, subtotal, total };
 }
 
 export function perMonth(amount, cycleId) {

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { PLAN_TIERS, todayISO } from "@/lib/health";
-import { addMonthsISO, amountFor, monthsFor } from "@/lib/pricing";
+import { addMonthsISO, monthsFor, quoteFor } from "@/lib/pricing";
 
 // Plans and payments are priced and set on the server. The browser sends only
 // which plan and cycle it wants; the amount comes from the catalogue the super
@@ -12,8 +12,8 @@ export const requestSubscription = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(
     z.object({
-      plan: z.enum(["free", "basic", "premium", "professional", "family"]),
-      cycle: z.enum(["monthly", "quarterly", "annual"]),
+      plan: z.string().min(1).max(40),
+      cycle: z.enum(["monthly", "quarterly", "six_month", "annual"]),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -22,8 +22,13 @@ export const requestSubscription = createServerFn({ method: "POST" })
 
     const pricePage = await service.entities.PlanPrice.filter({ plan: data.plan }, { limit: 1 });
     const price = pricePage.items?.[0] ?? null;
+    // A plan is only purchasable while the super admin keeps it active.
+    if (!price || price.status === "inactive") {
+      throw Object.assign(new Error("That plan is not available right now."), { status: 400 });
+    }
     const tier = PLAN_TIERS.find((entry) => entry.id === data.plan) ?? null;
-    const isFree = data.plan === "free";
+    const quote = quoteFor(price, tier, data.cycle);
+    const isFree = quote.total <= 0;
 
     const payload = {
       user_name: context.user.full_name,
@@ -31,7 +36,7 @@ export const requestSubscription = createServerFn({ method: "POST" })
       plan: data.plan,
       status: isFree ? "active" : "pending",
       billing_cycle: data.cycle,
-      amount: isFree ? 0 : amountFor(price, tier, data.cycle),
+      amount: isFree ? 0 : quote.total,
       currency: price?.currency || "USD",
       started_on: todayISO(),
       renews_on: addMonthsISO(monthsFor(data.cycle)),

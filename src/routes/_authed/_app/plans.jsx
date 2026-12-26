@@ -7,7 +7,7 @@ import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { cancelMySubscription, requestSubscription } from "@/lib/billing-fns";
 import { PLAN_TIERS, formatDate } from "@/lib/health";
-import { CYCLES, amountFor, cycleNoun, perMonth } from "@/lib/pricing";
+import { CYCLES, cycleNoun, perMonth, quoteFor } from "@/lib/pricing";
 
 export const Route = createFileRoute("/_authed/_app/plans")({
   head: () => ({ meta: [{ title: "VITALIQ AI — Subscription plans" }] }),
@@ -16,12 +16,13 @@ export const Route = createFileRoute("/_authed/_app/plans")({
 
 function money(amount, currency = "USD") {
   const value = Number(amount) || 0;
-  return currency === "USD" ? `$${value}` : `${value} ${currency}`;
+  const formatted = Number.isInteger(value) ? value.toFixed(0) : value.toFixed(2);
+  return currency === "USD" ? `$${formatted}` : `${formatted} ${currency}`;
 }
 
 function PlansPage() {
   const { subscription, user, reload } = useVitaliq();
-  const [prices, setPrices] = useState({});
+  const [plans, setPlans] = useState(null);
   const [payments, setPayments] = useState([]);
   const [cycle, setCycle] = useState("monthly");
   const [busy, setBusy] = useState("");
@@ -29,9 +30,12 @@ function PlansPage() {
   const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   useEffect(() => {
-    base44.entities.PlanPrice.list({ limit: 50 })
-      .then((page) => setPrices(Object.fromEntries((page.items ?? []).map((row) => [row.plan, row]))))
-      .catch((error) => console.error(error));
+    base44.entities.PlanPrice.list({ sort: "sort_order", limit: 50 })
+      .then((page) => setPlans((page.items ?? []).filter((row) => row.status !== "inactive")))
+      .catch((error) => {
+        console.error(error);
+        setPlans([]);
+      });
   }, []);
 
   useEffect(() => {
@@ -39,6 +43,25 @@ function PlansPage() {
       .then((page) => setPayments(page.items ?? []))
       .catch((error) => console.error(error));
   }, [user?.email]);
+
+  async function request(plan) {
+    setBusy(plan.plan);
+    try {
+      const quote = quoteFor(plan, PLAN_TIERS.find((tier) => tier.id === plan.plan) ?? null, cycle);
+      await requestSubscription({ data: { plan: plan.plan, cycle } });
+      await reload();
+      toast.success(
+        quote.total <= 0
+          ? "You are on the free plan."
+          : `${plan.name} requested on ${cycleNoun(cycle)} billing. It activates once payment is confirmed.`,
+      );
+    } catch (error) {
+      console.error(error);
+      toast.error("Could not submit the subscription request.");
+    } finally {
+      setBusy("");
+    }
+  }
 
   async function cancelRenewal() {
     setCancelling(true);
@@ -55,27 +78,9 @@ function PlansPage() {
     }
   }
 
-  async function request(tier) {
-    setBusy(tier.id);
-    try {
-      const isFree = tier.id === "free";
-      await requestSubscription({ data: { plan: tier.id, cycle } });
-      await reload();
-      toast.success(
-        isFree
-          ? "You are on the free plan."
-          : `${tier.name} requested on ${cycle} billing. It activates once payment is confirmed.`,
-      );
-    } catch (error) {
-      console.error(error);
-      toast.error("Could not submit the subscription request.");
-    } finally {
-      setBusy("");
-    }
-  }
-
   const activePlan = subscription?.status === "active" ? subscription.plan : "free";
   const awaitingActivation = subscription?.status === "pending";
+  const cycleLabel = CYCLES.find((option) => option.id === cycle)?.label ?? "Monthly";
 
   return (
     <div className="space-y-5">
@@ -85,13 +90,13 @@ function PlansPage() {
       </p>
 
       <div className="rounded-2xl bg-white p-1 ring-1 ring-slate-900/5 shadow-sm">
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-4 gap-1">
           {CYCLES.map((option) => (
             <button
               key={option.id}
               type="button"
               onClick={() => setCycle(option.id)}
-              className={`rounded-xl py-2.5 text-[12px] font-semibold transition ${
+              className={`rounded-xl py-2.5 text-[11.5px] font-semibold transition ${
                 cycle === option.id ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-900"
               }`}
             >
@@ -117,7 +122,7 @@ function PlansPage() {
             </p>
           )}
 
-          {subscription.status === "active" && subscription.plan !== "free" && (
+          {subscription.status === "active" && Number(subscription.amount) > 0 && (
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-slate-500">
                 {money(subscription.amount, subscription.currency)} · {cycleNoun(subscription.billing_cycle)} ·{" "}
@@ -160,14 +165,32 @@ function PlansPage() {
       )}
 
       <div className="space-y-3">
-        {PLAN_TIERS.map((tier) => {
-          const active = activePlan === tier.id;
-          const amount = amountFor(prices[tier.id], tier, cycle);
-          const currency = prices[tier.id]?.currency || "USD";
-          const featured = tier.id === "premium" && !active;
+        {plans === null && (
+          <>
+            <div className="h-40 animate-pulse rounded-3xl bg-white/70" />
+            <div className="h-40 animate-pulse rounded-3xl bg-white/70" />
+          </>
+        )}
+
+        {plans?.length === 0 && (
+          <p className="rounded-2xl bg-white p-4 text-[12px] text-slate-500 ring-1 ring-slate-100">
+            Pricing is being updated. Please check back shortly.
+          </p>
+        )}
+
+        {plans?.map((row) => {
+          const tier = PLAN_TIERS.find((entry) => entry.id === row.plan) ?? null;
+          const quote = quoteFor(row, tier, cycle);
+          const currency = row.currency || "USD";
+          const features = row.features?.length ? row.features : tier?.features ?? [];
+          const active = activePlan === row.plan;
+          const free = quote.total <= 0;
+          const discounted = quote.discountPercent > 0 || quote.promotion !== null;
+          const featured = row.plan === "premium" && !active;
+
           return (
             <div
-              key={tier.id}
+              key={row.id}
               className={`rounded-3xl p-5 transition ${
                 active
                   ? "bg-emerald-50 ring-2 ring-emerald-400"
@@ -178,53 +201,84 @@ function PlansPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="font-heading text-[16px] font-bold text-slate-900">{tier.name}</p>
-                    {tier.id === "premium" && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-heading text-[16px] font-bold text-slate-900">{row.name}</p>
+                    {featured && (
                       <span className="flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
                         <Crown className="h-2.5 w-2.5" /> Popular
                       </span>
                     )}
+                    {discounted && (
+                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-emerald-700">
+                        {quote.promotion !== null ? "Promo" : `${quote.discountPercent}% off`}
+                      </span>
+                    )}
                   </div>
-                  <p className="mt-0.5 text-[12px] text-slate-500">{tier.tagline}</p>
+                  <p className="mt-0.5 text-[12px] text-slate-500">{row.description || tier?.tagline}</p>
+                  {Number(row.trial_days) > 0 && (
+                    <p className="mt-1 text-[11px] font-semibold text-emerald-600">{row.trial_days}-day free trial</p>
+                  )}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="font-heading text-[22px] font-bold leading-none tracking-tight text-slate-900">
-                    {money(amount, currency)}
+                    {money(quote.total, currency)}
                   </p>
                   <p className="mt-1 text-[10.5px] text-slate-400">{cycleNoun(cycle)}</p>
-                  {amount > 0 && (
-                    <p className="text-[10px] text-slate-400">{money(perMonth(amount, cycle), currency)}/mo</p>
+                  {discounted && quote.list > quote.total && (
+                    <p className="text-[10px] text-slate-400 line-through">{money(quote.list, currency)}</p>
+                  )}
+                  {quote.total > 0 && (
+                    <p className="text-[10px] text-slate-400">{money(perMonth(quote.total, cycle), currency)}/mo</p>
+                  )}
+                  {quote.taxPercent > 0 && (
+                    <p className="text-[10px] text-slate-400">incl. {quote.taxPercent}% tax</p>
+                  )}
+                  {quote.setupFee > 0 && (
+                    <p className="text-[10px] text-slate-400">+ {money(quote.setupFee, currency)} setup</p>
                   )}
                 </div>
               </div>
 
-              <ul className="mt-3 space-y-1.5">
-                {tier.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-[12.5px] leading-relaxed text-slate-600">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {feature}
-                  </li>
-                ))}
-              </ul>
+              {features.length > 0 && (
+                <ul className="mt-3 space-y-1.5">
+                  {features.slice(0, 6).map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 text-[12.5px] leading-relaxed text-slate-600">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {feature}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {(Number(row.ai_limit) > 0 || Number(row.workout_limit) > 0 || Number(row.max_devices) > 0) && (
+                <p className="mt-3 text-[11px] text-slate-500">
+                  {[
+                    Number(row.ai_limit) > 0 ? `${row.ai_limit} AI actions / month` : null,
+                    Number(row.workout_limit) > 0 ? `${row.workout_limit} workout plans` : null,
+                    Number(row.max_devices) > 0 ? `${row.max_devices} devices` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
 
               <button
                 type="button"
-                disabled={active || busy === tier.id || awaitingActivation}
-                onClick={() => request(tier)}
+                disabled={active || busy === row.plan || awaitingActivation}
+                onClick={() => request(row)}
                 className={`mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-semibold transition active:scale-[0.99] ${
                   active || awaitingActivation
                     ? "bg-slate-100 text-slate-400"
                     : "bg-emerald-500 text-white shadow-sm hover:bg-emerald-600"
                 }`}
               >
-                {busy === tier.id && <Loader2 className="h-4 w-4 animate-spin" />}
+                {busy === row.plan && <Loader2 className="h-4 w-4 animate-spin" />}
                 {active
                   ? "Current plan"
                   : awaitingActivation
                     ? "Awaiting activation"
-                    : tier.id === "free"
+                    : free
                       ? "Switch to Free"
-                      : `Choose ${cycle} billing`}
+                      : `Choose ${cycleLabel} billing`}
               </button>
             </div>
           );
@@ -271,8 +325,8 @@ function PlansPage() {
       )}
 
       <p className="px-1 text-[11px] leading-relaxed text-slate-400">
-        Requests are confirmed by the VITALIQ team once payment is verified, and your plan then runs for the chosen
-        cycle. You can change tier or billing cycle at any time; a lapsed renewal returns the account to Free.
+        Prices are set by the VITALIQ team and shown live here. Requests are confirmed once payment is verified, and
+        your plan then runs for the chosen cycle. A lapsed renewal returns the account to Free.
       </p>
     </div>
   );
