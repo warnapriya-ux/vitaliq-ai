@@ -9,6 +9,7 @@ import CategoryCard from "@/components/gallery/CategoryCard";
 import ExerciseTile from "@/components/gallery/ExerciseTile";
 import ExerciseSheet from "@/components/gallery/ExerciseSheet";
 import GalleryTopBar from "@/components/gallery/GalleryTopBar";
+import GalleryTabs from "@/components/gallery/GalleryTabs";
 import { useFavorites, useRecentlyViewed } from "@/components/gallery/useFavorites";
 import useExerciseMedia from "@/components/gallery/useExerciseMedia";
 
@@ -56,6 +57,7 @@ function GalleryScreen() {
   return (
     <div className="space-y-5">
       <GalleryTopBar title="Exercise Gallery" backTo="/" onSearch={() => setSearching((value) => !value)} />
+      <GalleryTabs />
 
       {searching && (
         <input
