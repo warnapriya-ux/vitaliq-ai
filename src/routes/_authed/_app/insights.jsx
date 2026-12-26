@@ -2,11 +2,13 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Loader2, Sparkles, TrendingDown } from "lucide-react";
+import { Loader2, Ruler, Sparkles, TrendingDown } from "lucide-react";
 import PageTitle from "@/components/vitaliq/PageTitle";
 import GlassCard from "@/components/vitaliq/GlassCard";
 import PullToRefresh from "@/components/vitaliq/PullToRefresh";
 import WeightBodyFatChart from "@/components/vitaliq/WeightBodyFatChart";
+import StatGrid from "@/components/vitaliq/ui/StatGrid";
+import EmptyState from "@/components/vitaliq/ui/EmptyState";
 import { useVitaliq } from "@/hooks/useVitaliq";
 import { askCoach as askCoachFn } from "@/lib/server-fns";
 import { bmi, bmiLabel, formatDate, profileSummary, recentSummary } from "@/lib/health";
@@ -60,112 +62,126 @@ function InsightsPage() {
   }
 
   return (
-    <PullToRefresh onRefresh={reload}>
-    <div className="space-y-4">
-      <PageTitle eyebrow="Vitaliq Insights" title="Your progress" />
+    <PullToRefresh onRefresh={reload} light>
+      <div className="space-y-5">
+        <PageTitle
+          eyebrow="Vitaliq Insights"
+          title="Your progress"
+          subtitle="Every measurement and logged day shapes the plan you get next."
+        />
 
-      <GlassCard className="p-0">
-        <div className="grid grid-cols-3 divide-x divide-white/[0.07]">
-          <div className="px-3 py-3">
-            <p className="text-[9px] uppercase tracking-[0.1em] text-white/35">Weight change</p>
-            <p className="mt-1 font-heading text-base font-semibold text-emerald-300">-{lost} kg</p>
+        <StatGrid
+          columns={3}
+          stats={[
+            { label: "Weight change", value: `${lost > 0 ? "−" : ""}${Math.abs(lost)} kg`, tone: "text-emerald-600" },
+            { label: "BMI", value: index ?? "—", hint: bmiLabel(index) },
+            {
+              label: "To target",
+              value:
+                latest && profile?.target_weight
+                  ? `${Math.round((latest.weight - profile.target_weight) * 10) / 10} kg`
+                  : "—",
+              tone: "text-orange-500",
+            },
+          ]}
+        />
+
+        <WeightBodyFatChart measurements={measurements} />
+
+        <GlassCard>
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-heading text-[15px] font-bold text-slate-900">Weight trend</p>
+            <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+              <TrendingDown className="h-3 w-3" /> downward
+            </span>
           </div>
-          <div className="px-3 py-3">
-            <p className="text-[9px] uppercase tracking-[0.1em] text-white/35">BMI</p>
-            <p className="mt-1 font-heading text-base font-semibold text-white">{index ?? "—"}</p>
-            <p className="text-[9px] leading-tight text-white/35">{bmiLabel(index)}</p>
-          </div>
-          <div className="px-3 py-3">
-            <p className="text-[9px] uppercase tracking-[0.1em] text-white/35">To target</p>
-            <p className="mt-1 font-heading text-base font-semibold text-cyan-300">
-              {latest && profile?.target_weight ? `${Math.round((latest.weight - profile.target_weight) * 10) / 10} kg` : "—"}
+          {weightData.length < 2 ? (
+            <p className="mt-4 pb-2 text-center text-[12px] leading-relaxed text-slate-500">
+              Log two weigh-ins to draw your trend line.
             </p>
-          </div>
-        </div>
-      </GlassCard>
-
-      <WeightBodyFatChart measurements={measurements} />
-
-      <GlassCard>
-        <div className="flex items-center justify-between">
-          <p className="font-heading text-sm font-semibold text-white">Weight trend</p>
-          <span className="flex items-center gap-1 text-[10px] text-emerald-300">
-            <TrendingDown className="h-3 w-3" /> downward
-          </span>
-        </div>
-        <div className="mt-3 h-40 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={weightData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="#eef2f7" vertical={false} />
-              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
-              <YAxis width={34} domain={["dataMin - 2", "dataMax + 1"]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} />
-              <Line type="monotone" dataKey="weight" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: "#10b981" }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </GlassCard>
-
-      <GlassCard>
-        <p className="font-heading text-sm font-semibold text-white">Diet adherence</p>
-        <div className="mt-3 h-32 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={adherenceData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="#eef2f7" vertical={false} />
-              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
-              <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} />
-              <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="url(#adherence)" />
-              <defs>
-                <linearGradient id="adherence" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#34d399" />
-                  <stop offset="100%" stopColor="#0d9488" />
-                </linearGradient>
-              </defs>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </GlassCard>
-
-      <GlassCard>
-        <div className="flex items-center justify-between">
-          <p className="font-heading text-sm font-semibold text-white">Body measurements</p>
-          <span className="text-[10px] text-white/35">{measurements.length} records</span>
-        </div>
-        <div className="mt-3 space-y-2">
-          {[...measurements].reverse().slice(0, 4).map((m) => (
-            <div key={m.id} className="rounded-xl bg-white/[0.03] px-3 py-2">
-              <div className="flex items-baseline justify-between gap-2 text-[11px]">
-                <span className="text-white/45">{formatDate(m.measured_on)}</span>
-                <span className="font-medium text-white/80">{m.weight ?? "—"} kg</span>
-              </div>
-              <p className="mt-0.5 text-[10px] leading-tight text-white/35">
-                Waist {m.waist ?? "—"} cm · Body fat {m.body_fat ?? "—"}%
-              </p>
+          ) : (
+            <div className="mt-3 h-40 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={weightData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <CartesianGrid stroke="#eef2f7" vertical={false} />
+                  <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
+                  <YAxis width={34} domain={["dataMin - 2", "dataMax + 1"]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Line type="monotone" dataKey="weight" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: "#10b981" }} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-          ))}
-        </div>
-      </GlassCard>
+          )}
+        </GlassCard>
 
-      <GlassCard className="bg-gradient-to-br from-cyan-500/20 via-orange-500/10 to-transparent">
-        <div className="flex items-start justify-between gap-3">
-          <p className="flex items-center gap-1.5 font-heading text-sm font-semibold leading-snug text-white">
-            <Sparkles className="h-3.5 w-3.5 shrink-0" /> AI progress review
+        <GlassCard>
+          <p className="font-heading text-[15px] font-bold text-slate-900">Diet adherence</p>
+          <div className="mt-3 h-32 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={adherenceData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                <CartesianGrid stroke="#eef2f7" vertical={false} />
+                <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
+                <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="url(#adherence)" />
+                <defs>
+                  <linearGradient id="adherence" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#34d399" />
+                    <stop offset="100%" stopColor="#0d9488" />
+                  </linearGradient>
+                </defs>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+
+        {measurements.length === 0 ? (
+          <EmptyState
+            icon={Ruler}
+            title="No measurements yet"
+            description="Add your weight and body measurements from your profile to start the record."
+          />
+        ) : (
+          <GlassCard>
+            <div className="flex items-center justify-between">
+              <p className="font-heading text-[15px] font-bold text-slate-900">Body measurements</p>
+              <span className="text-[11px] text-slate-400">{measurements.length} records</span>
+            </div>
+            <div className="mt-3 space-y-2">
+              {[...measurements].reverse().slice(0, 4).map((m) => (
+                <div key={m.id} className="rounded-2xl bg-slate-50 px-3 py-2.5">
+                  <div className="flex items-baseline justify-between gap-2 text-[12px]">
+                    <span className="text-slate-500">{formatDate(m.measured_on)}</span>
+                    <span className="font-semibold text-slate-900">{m.weight ?? "—"} kg</span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
+                    Waist {m.waist ?? "—"} cm · Body fat {m.body_fat ?? "—"}%
+                  </p>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+        )}
+
+        <GlassCard className="bg-gradient-to-br from-emerald-50 via-white to-white ring-emerald-100">
+          <div className="flex items-start justify-between gap-3">
+            <p className="flex items-center gap-1.5 font-heading text-[15px] font-bold leading-snug text-slate-900">
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" /> AI progress review
+            </p>
+            <button
+              type="button"
+              onClick={review}
+              disabled={busy}
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 px-4 text-[12px] font-semibold text-white shadow-sm transition active:scale-95 disabled:opacity-50"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Analyse"}
+            </button>
+          </div>
+          <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+            {insight || "Let VITALIQ Health analyse your trend and suggest this week's adjustment."}
           </p>
-          <button
-            type="button"
-            onClick={review}
-            disabled={busy}
-            className="shrink-0 rounded-full bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm disabled:opacity-50"
-          >
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Analyse"}
-          </button>
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-white/65">
-          {insight || "Let VITALIQ Health analyse your trend and suggest this week's adjustment."}
-        </p>
-      </GlassCard>
-    </div>
+        </GlassCard>
+      </div>
     </PullToRefresh>
   );
 }

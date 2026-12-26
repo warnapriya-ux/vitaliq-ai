@@ -54,21 +54,21 @@ function PlansPage() {
   const awaitingActivation = subscription?.status === "pending";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <SubPageHeader subtitle="Membership" title="Choose your programme" to="/profile" />
-      <p className="-mt-2 text-xs leading-relaxed text-white/45">
+      <p className="text-[12.5px] leading-relaxed text-slate-500">
         Every plan includes the AI health advisor. Higher tiers add personalised plans and human professionals.
       </p>
 
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-2">
+      <div className="rounded-2xl bg-white p-1 ring-1 ring-slate-900/5 shadow-sm">
         <div className="grid grid-cols-3 gap-1">
           {CYCLES.map((option) => (
             <button
               key={option.id}
               type="button"
               onClick={() => setCycle(option.id)}
-              className={`rounded-xl py-2 text-[11px] font-semibold transition ${
-                cycle === option.id ? "bg-primary text-primary-foreground" : "text-white/50 hover:text-white"
+              className={`rounded-xl py-2.5 text-[12px] font-semibold transition ${
+                cycle === option.id ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               {option.label}
@@ -78,15 +78,15 @@ function PlansPage() {
       </div>
 
       {subscription && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] text-white/50">
-          <p>
-            Current plan: <span className="capitalize text-white/85">{activePlan}</span>
+        <div className="rounded-2xl bg-slate-50 px-4 py-3 text-[12px] ring-1 ring-slate-900/5">
+          <p className="text-slate-600">
+            Current plan: <span className="font-semibold capitalize text-slate-900">{activePlan}</span>
             {subscription.status === "active" && subscription.renews_on
               ? ` · renews ${formatDate(subscription.renews_on)}`
               : ""}
           </p>
           {(awaitingActivation || subscription.status === "expired" || subscription.status === "cancelled") && (
-            <p className="mt-1 capitalize text-amber-300/80">
+            <p className="mt-1 capitalize text-orange-600">
               {subscription.status === "pending"
                 ? `Request sent on ${subscription.billing_cycle} billing · awaiting payment confirmation`
                 : `Previous plan ${subscription.plan} is ${subscription.status}`}
@@ -100,42 +100,45 @@ function PlansPage() {
           const active = activePlan === tier.id;
           const amount = amountFor(prices[tier.id], tier, cycle);
           const currency = prices[tier.id]?.currency || "USD";
+          const featured = tier.id === "premium" && !active;
           return (
             <div
               key={tier.id}
-              className={`rounded-[26px] border p-5 transition ${
+              className={`rounded-3xl p-5 transition ${
                 active
-                  ? "border-cyan-300/40 bg-cyan-400/[0.08]"
-                  : tier.id === "premium"
-                    ? "border-orange-400/30 bg-gradient-to-br from-orange-500/15 to-transparent"
-                    : "border-white/10 bg-white/[0.03]"
+                  ? "bg-emerald-50 ring-2 ring-emerald-400"
+                  : featured
+                    ? "bg-white ring-1 ring-orange-200 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_34px_-24px_rgba(249,115,22,0.65)]"
+                    : "bg-white ring-1 ring-slate-900/5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
               }`}
             >
-              <div className="flex items-start justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-heading text-base font-semibold text-white">{tier.name}</p>
+                    <p className="font-heading text-[16px] font-bold text-slate-900">{tier.name}</p>
                     {tier.id === "premium" && (
-                      <span className="flex items-center gap-1 rounded-full bg-amber-300/90 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-950">
+                      <span className="flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] text-white">
                         <Crown className="h-2.5 w-2.5" /> Popular
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-white/40">{tier.tagline}</p>
+                  <p className="mt-0.5 text-[12px] text-slate-500">{tier.tagline}</p>
                 </div>
-                <div className="text-right">
-                  <p className="font-heading text-xl font-semibold text-white">{money(amount, currency)}</p>
-                  <p className="text-[10px] text-white/35">{cycleNoun(cycle)}</p>
+                <div className="shrink-0 text-right">
+                  <p className="font-heading text-[22px] font-bold leading-none tracking-tight text-slate-900">
+                    {money(amount, currency)}
+                  </p>
+                  <p className="mt-1 text-[10.5px] text-slate-400">{cycleNoun(cycle)}</p>
                   {amount > 0 && (
-                    <p className="text-[9px] text-white/25">{money(perMonth(amount, cycle), currency)}/mo</p>
+                    <p className="text-[10px] text-slate-400">{money(perMonth(amount, cycle), currency)}/mo</p>
                   )}
                 </div>
               </div>
 
               <ul className="mt-3 space-y-1.5">
                 {tier.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2 text-[11px] text-white/55">
-                    <Check className="mt-0.5 h-3 w-3 shrink-0 text-cyan-300" /> {feature}
+                  <li key={feature} className="flex items-start gap-2 text-[12.5px] leading-relaxed text-slate-600">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {feature}
                   </li>
                 ))}
               </ul>
@@ -144,13 +147,13 @@ function PlansPage() {
                 type="button"
                 disabled={active || busy === tier.id || awaitingActivation}
                 onClick={() => request(tier)}
-                className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold transition ${
+                className={`mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-semibold transition active:scale-[0.99] ${
                   active || awaitingActivation
-                    ? "bg-white/10 text-white/40"
-                    : "bg-primary text-primary-foreground hover:bg-primary/90"
+                    ? "bg-slate-100 text-slate-400"
+                    : "bg-emerald-500 text-white shadow-sm hover:bg-emerald-600"
                 }`}
               >
-                {busy === tier.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {busy === tier.id && <Loader2 className="h-4 w-4 animate-spin" />}
                 {active
                   ? "Current plan"
                   : awaitingActivation
@@ -164,7 +167,7 @@ function PlansPage() {
         })}
       </div>
 
-      <p className="px-1 text-[10px] leading-relaxed text-white/30">
+      <p className="px-1 text-[11px] leading-relaxed text-slate-400">
         Requests are confirmed by the VITALIQ team once payment is verified, and your plan then runs for the chosen
         cycle. You can change tier or billing cycle at any time; a lapsed renewal returns the account to Free.
       </p>
