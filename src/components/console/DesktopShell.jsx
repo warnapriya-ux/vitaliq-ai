@@ -18,7 +18,7 @@ const ADMIN_NAV = [
   { to: "/command/subscriptions", label: "Subscriptions & billing", icon: CreditCard },
   { to: "/command/pricing", label: "Plan pricing", icon: Tag },
   { to: "/command/professionals", label: "Professionals", icon: ShieldCheck },
-  { to: "/command/ai", label: "AI engine", icon: Bot },
+  { to: "/command/ai", label: "AI operations", icon: Bot },
 ];
 
 function NavLink({ item }) {
