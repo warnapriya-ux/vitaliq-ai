@@ -112,120 +112,120 @@ function NutritionPage() {
   }
 
   return (
-    <PullToRefresh onRefresh={reload}>
-    <div className="space-y-4">
-      <PageTitle eyebrow="Vitaliq Nutrition" title="Today's nutrition" />
+    <PullToRefresh onRefresh={reload} light>
+      <div className="space-y-4">
+        <PageTitle eyebrow="Vitaliq Nutrition" title="Today's nutrition" />
 
-      <GlassCard className="border-emerald-400/20 bg-emerald-400/[0.05]">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-emerald-200/70">AI diet plan</p>
-            <p className="mt-1 font-heading text-base font-semibold text-white">{diet?.title || "No plan yet"}</p>
-            <p className="mt-1 text-[11px] text-white/45">
-              {diet?.calories_target ? `${diet.calories_target} kcal target` : "Generate your first plan"}
-              {diet?.status ? ` · ${diet.status.replace("_", " ")}` : ""}
-            </p>
+        <GlassCard className="border-emerald-200 bg-emerald-50/70">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700">AI diet plan</p>
+              <p className="mt-1 font-heading text-base font-semibold text-slate-900">{diet?.title || "No plan yet"}</p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {diet?.calories_target ? `${diet.calories_target} kcal target` : "Generate your first plan"}
+                {diet?.status ? ` · ${diet.status.replace("_", " ")}` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={regenerate}
+              disabled={busy}
+              aria-label="Generate a new diet plan"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:opacity-40"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={regenerate}
-            disabled={busy}
-            aria-label="Generate a new diet plan"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 disabled:opacity-40"
-          >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-          </button>
-        </div>
-        {diet?.summary && <p className="mt-3 text-xs leading-relaxed text-white/55">{diet.summary}</p>}
-        {diet?.review_note && (
-          <p className="mt-2 rounded-xl bg-white/[0.05] px-3 py-2 text-[11px] text-emerald-200/80">
-            Dietitian note: {diet.review_note}
-          </p>
-        )}
-      </GlassCard>
+          {diet?.summary && <p className="mt-3 text-xs leading-relaxed text-slate-600">{diet.summary}</p>}
+          {diet?.review_note && (
+            <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[11px] text-emerald-800 ring-1 ring-emerald-100">
+              Dietitian note: {diet.review_note}
+            </p>
+          )}
+        </GlassCard>
 
-      <GlassCard>
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-white/40">
-          <UtensilsCrossed className="h-3.5 w-3.5" /> Meals
-        </div>
-        <ul className="mt-3 space-y-2">
-          {items.length === 0 && <li className="text-xs text-white/40">Tap refresh to generate a personalised plan.</li>}
-          {items.map((item, index) => {
-            const done = eatenNow.includes(index);
-            return (
-              <li key={`${item.label}-${index}`}>
-                <button
-                  type="button"
-                  onClick={() => toggleMeal(index)}
-                  className={`flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-left transition ${
-                    done ? "border-emerald-300/30 bg-emerald-400/10" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
-                      done ? "border-emerald-300 bg-emerald-300 text-slate-900" : "border-white/20 text-transparent"
+        <GlassCard>
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-slate-500">
+            <UtensilsCrossed className="h-3.5 w-3.5" /> Meals
+          </div>
+          <ul className="mt-3 space-y-2">
+            {items.length === 0 && <li className="text-xs text-slate-500">Tap refresh to generate a personalised plan.</li>}
+            {items.map((item, index) => {
+              const done = eatenNow.includes(index);
+              return (
+                <li key={`${item.label}-${index}`}>
+                  <button
+                    type="button"
+                    onClick={() => toggleMeal(index)}
+                    className={`flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-left transition ${
+                      done ? "border-emerald-300 bg-emerald-50" : "border-slate-200 bg-slate-50/60 hover:bg-slate-50"
                     }`}
                   >
-                    <Check className="h-3 w-3" />
-                  </span>
-                  <span className="flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-white">{item.label}</span>
-                      <span className="text-[12px] text-white/60">{item.meta}</span>
+                    <span
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
+                        done ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 text-transparent"
+                      }`}
+                    >
+                      <Check className="h-3 w-3" />
                     </span>
-                    <span className="mt-0.5 block text-[13px] leading-relaxed text-white/65">{item.detail}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </GlassCard>
+                    <span className="flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-[13px] font-semibold text-slate-900">{item.label}</span>
+                        <span className="text-[12px] text-slate-500">{item.meta}</span>
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-relaxed text-slate-600">{item.detail}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </GlassCard>
 
-      <GlassCard>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-white/40">
-            <Droplets className="h-3.5 w-3.5 text-cyan-300" /> Water
+        <GlassCard>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-slate-500">
+              <Droplets className="h-3.5 w-3.5 text-sky-500" /> Water
+            </div>
+            <p className="font-heading text-sm font-semibold text-slate-900">{Number(log?.water_l ?? 0).toFixed(2)} L</p>
           </div>
-          <p className="font-heading text-sm text-white">{Number(log?.water_l ?? 0).toFixed(2)} L</p>
-        </div>
-        <div className="mt-3 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => addWater(-0.25)}
-            aria-label="Remove a glass of water"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-          >
-            −
-          </button>
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-blue-400 transition-all"
-              style={{ width: `${Math.min(100, ((log?.water_l ?? 0) / 3) * 100)}%` }}
-            />
+          <div className="mt-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => addWater(-0.25)}
+              aria-label="Remove a glass of water"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            >
+              −
+            </button>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all"
+                style={{ width: `${Math.min(100, ((log?.water_l ?? 0) / 3) * 100)}%` }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => addWater(0.25)}
+              aria-label="Add a glass of water"
+              className="grid h-11 w-11 place-items-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200 transition hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+            >
+              +
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => addWater(0.25)}
-            aria-label="Add a glass of water"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/10 text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-          >
-            +
-          </button>
-        </div>
-        <p className="mt-2 text-[12px] text-white/60">Goal 3 L · adherence today {log?.diet_adherence ?? 0}%</p>
-      </GlassCard>
+          <p className="mt-2 text-[12px] text-slate-500">Goal 3 L · adherence today {log?.diet_adherence ?? 0}%</p>
+        </GlassCard>
 
-      <button
-        type="button"
-        onClick={requestDietitian}
-        disabled={requesting}
-        className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-3 text-xs font-semibold text-white/70 transition hover:text-white disabled:opacity-50"
-      >
-        {requesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Stethoscope className="h-4 w-4" />}
-        Request a dietitian review
-      </button>
-    </div>
+        <button
+          type="button"
+          onClick={requestDietitian}
+          disabled={requesting}
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:text-slate-900 disabled:opacity-50"
+        >
+          {requesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Stethoscope className="h-4 w-4" />}
+          Request a dietitian review
+        </button>
+      </div>
     </PullToRefresh>
   );
 }

@@ -31,7 +31,7 @@ export default function SessionSummary({ snapshot, exercise, saved, onRestart })
       {snapshot.warnings?.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {snapshot.warnings.map((warning) => (
-            <li key={warning.code} className="rounded-xl bg-black/20 px-3 py-2 text-[11px] text-white/60">
+            <li key={warning.code} className="light-native rounded-xl bg-black/20 px-3 py-2 text-[11px] text-white/60">
               {warning.text}
             </li>
           ))}

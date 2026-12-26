@@ -17,10 +17,10 @@ export const Route = createFileRoute("/_authed/_app/insights")({
 });
 
 const tooltipStyle = {
-  background: "#0b1220",
-  border: "1px solid rgba(255,255,255,0.1)",
+  background: "#ffffff",
+  border: "1px solid #e2e8f0",
   borderRadius: 12,
-  color: "#fff",
+  color: "#0f172a",
   fontSize: 11,
 };
 
@@ -96,11 +96,11 @@ function InsightsPage() {
         <div className="mt-3 h-40 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={weightData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
-              <YAxis width={34} domain={["dataMin - 2", "dataMax + 1"]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid stroke="#eef2f7" vertical={false} />
+              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
+              <YAxis width={34} domain={["dataMin - 2", "dataMax + 1"]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
-              <Line type="monotone" dataKey="weight" stroke="#00f0ff" strokeWidth={2.5} dot={{ r: 3, fill: "#00f0ff" }} />
+              <Line type="monotone" dataKey="weight" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3, fill: "#10b981" }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -111,15 +111,15 @@ function InsightsPage() {
         <div className="mt-3 h-32 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={adherenceData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
-              <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid stroke="#eef2f7" vertical={false} />
+              <XAxis dataKey="date" minTickGap={14} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} tickMargin={6} />
+              <YAxis width={34} domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fill: "#94a3b8", fontSize: 10 }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="value" radius={[6, 6, 0, 0]} fill="url(#adherence)" />
               <defs>
                 <linearGradient id="adherence" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#a78bfa" />
-                  <stop offset="100%" stopColor="#6d3bff" />
+                  <stop offset="0%" stopColor="#34d399" />
+                  <stop offset="100%" stopColor="#0d9488" />
                 </linearGradient>
               </defs>
             </BarChart>
@@ -156,7 +156,7 @@ function InsightsPage() {
             type="button"
             onClick={review}
             disabled={busy}
-            className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 disabled:opacity-50"
+            className="shrink-0 rounded-full bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Analyse"}
           </button>

@@ -49,9 +49,8 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    // VITALIQ stays dark by default; the theme layer only follows the device preference
-    // for screens built from design tokens (auth, dialogs, forms).
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    // VITALIQ is light-first: the palette is defined once in index.css.
+    <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
       <AuthProvider>
         <Outlet />
         <Toaster />

@@ -47,7 +47,7 @@ function CategoryScreen() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="light-native space-y-4">
       <GalleryTopBar title={category.label} backTo="/gallery" />
 
       <section className={`relative flex h-[92px] overflow-hidden rounded-[22px] bg-gradient-to-br ${category.gradient} p-3.5`}>

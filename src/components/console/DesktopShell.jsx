@@ -42,7 +42,7 @@ export default function DesktopShell({ children }) {
   const location = useLocation();
 
   return (
-    <div className="dark app-canvas min-h-screen">
+    <div className="light-page min-h-screen">
       <aside className="fixed left-0 top-0 z-30 flex h-screen w-[72px] flex-col border-r border-white/10 bg-[#070b13]/80 px-2 py-6 backdrop-blur-xl sm:w-64 sm:px-4">
         <div className="flex items-center justify-center gap-2.5 px-1 sm:justify-start sm:px-2">
           <Image

@@ -4,10 +4,10 @@ import GlassCard from "@/components/vitaliq/GlassCard";
 import { formatDate } from "@/lib/health";
 
 const tooltipStyle = {
-  background: "#0b1220",
-  border: "1px solid rgba(255,255,255,0.1)",
+  background: "#ffffff",
+  border: "1px solid #e2e8f0",
   borderRadius: 12,
-  color: "#fff",
+  color: "#0f172a",
   fontSize: 11,
 };
 
@@ -47,8 +47,8 @@ export default function WeightBodyFatChart({ measurements }) {
       </div>
 
       <div className="mt-2 flex items-center gap-4">
-        <LegendDot color="#00f0ff" label="Weight" unit="kg" />
-        <LegendDot color="#ff7a00" label="Body fat" unit="%" />
+        <LegendDot color="#10b981" label="Weight" unit="kg" />
+        <LegendDot color="#f97316" label="Body fat" unit="%" />
       </div>
 
       {data.length < 2 || (!hasWeight && !hasFat) ? (
@@ -59,11 +59,11 @@ export default function WeightBodyFatChart({ measurements }) {
         <div className="mt-3 h-44 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 8, right: 0, left: -14, bottom: 0 }}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+              <CartesianGrid stroke="#eef2f7" vertical={false} />
               <XAxis
                 dataKey="date"
                 minTickGap={14}
-                tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 tickMargin={6}
@@ -72,7 +72,7 @@ export default function WeightBodyFatChart({ measurements }) {
                 yAxisId="weight"
                 width={34}
                 domain={["dataMin - 2", "dataMax + 2"]}
-                tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -81,7 +81,7 @@ export default function WeightBodyFatChart({ measurements }) {
                 orientation="right"
                 width={30}
                 domain={["dataMin - 1", "dataMax + 1"]}
-                tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+                tick={{ fill: "#94a3b8", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -95,9 +95,9 @@ export default function WeightBodyFatChart({ measurements }) {
                 type="monotone"
                 dataKey="weight"
                 name="Weight"
-                stroke="#00f0ff"
+                stroke="#10b981"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#00f0ff" }}
+                dot={{ r: 3, fill: "#10b981" }}
                 connectNulls
               />
               <Line
@@ -105,9 +105,9 @@ export default function WeightBodyFatChart({ measurements }) {
                 type="monotone"
                 dataKey="bodyFat"
                 name="Body fat"
-                stroke="#ff7a00"
+                stroke="#f97316"
                 strokeWidth={2.5}
-                dot={{ r: 3, fill: "#ff7a00" }}
+                dot={{ r: 3, fill: "#f97316" }}
                 connectNulls
               />
             </LineChart>

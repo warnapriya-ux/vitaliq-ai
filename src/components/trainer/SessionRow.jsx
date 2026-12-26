@@ -36,7 +36,7 @@ export default function SessionRow({ session }) {
         <div className="space-y-2 border-t border-white/10 px-3.5 py-3">
           {session.summary && <p className="text-[11px] leading-relaxed text-white/60">{session.summary}</p>}
           {issues.map((issue, index) => (
-            <p key={index} className="rounded-xl bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-white/55">
+            <p key={index} className="light-native rounded-xl bg-black/25 px-3 py-2 text-[11px] leading-relaxed text-white/55">
               <span className="text-white/80">{issue.area}: </span>
               {issue.issue}
               {issue.fix && <span className="mt-1 block text-cyan-200/70">Fix: {issue.fix}</span>}

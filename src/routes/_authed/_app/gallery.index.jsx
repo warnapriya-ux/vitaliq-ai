@@ -54,7 +54,7 @@ function GalleryScreen() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="light-native space-y-5">
       <GalleryTopBar title="Exercise Gallery" backTo="/" onSearch={() => setSearching((value) => !value)} />
 
       {searching && (

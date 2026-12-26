@@ -21,12 +21,12 @@ export default function CameraStage({ videoRef, canvasRef, running, engineStatus
       )}
 
       {running && engineStatus === "loading" && (
-        <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[10px] text-cyan-100 backdrop-blur">
+        <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[10px] text-emerald-100 backdrop-blur">
           <Loader2 className="h-3 w-3 animate-spin" /> Starting pose engine
         </div>
       )}
       {running && engineStatus === "error" && (
-        <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/70 px-3 py-2 text-[10px] text-amber-200 backdrop-blur">
+        <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/70 px-3 py-2 text-[10px] text-amber-100 backdrop-blur">
           {engineError} Use manual counting below.
         </div>
       )}
