@@ -75,10 +75,10 @@ function GalleryScreen() {
           fittingType="fill"
         />
         <div className="relative z-10 flex-1 p-4">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-white/25 text-white">
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-white/25 text-white">
             <Play className="ml-0.5 h-4 w-4 fill-white" />
           </span>
-          <p className="mt-2 font-heading text-[19px] font-bold leading-tight text-white">Exercise Gallery</p>
+          <p className="mt-2 max-w-[7.5rem] font-heading text-[20px] font-bold leading-[1.1] text-white">Exercise Gallery</p>
           <p className="mt-1 max-w-[9.5rem] text-[11px] leading-snug text-white/85">
             A complete library of workouts for your fitness goals
           </p>
@@ -101,7 +101,7 @@ function GalleryScreen() {
       ) : (
         <>
           <section>
-            <h2 className="mb-3 font-heading text-[16px] font-bold text-slate-900">Choose a Category</h2>
+            <h2 className="mb-3 font-heading text-[17px] font-bold text-slate-900">Choose a Category</h2>
             <div className="grid grid-cols-2 gap-3">
               {GALLERY_CATEGORIES.map((category) => (
                 <CategoryCard key={category.id} category={category} />

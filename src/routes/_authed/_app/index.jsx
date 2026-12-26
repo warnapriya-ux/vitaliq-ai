@@ -83,15 +83,15 @@ function Dashboard() {
       label: "Steps",
       value: Number(today?.steps ?? 0).toLocaleString("en-US"),
       icon: Footprints,
-      tone: "bg-emerald-50 text-emerald-600",
+      tone: "text-emerald-500",
     },
-    { label: "Glasses", value: `${glasses}/8`, icon: Droplets, tone: "bg-sky-50 text-sky-600" },
-    { label: "Sleep", value: sleepLabel(today?.sleep_hours), icon: Moon, tone: "bg-violet-50 text-violet-600" },
+    { label: "Glasses", value: `${glasses}/8`, icon: Droplets, tone: "text-sky-500" },
+    { label: "Sleep", value: sleepLabel(today?.sleep_hours), icon: Moon, tone: "text-violet-500" },
     {
       label: "Calories",
       value: String(today?.calories_burned ?? today?.calories_in ?? 0),
       icon: Flame,
-      tone: "bg-orange-50 text-orange-500",
+      tone: "text-orange-500",
     },
   ];
 

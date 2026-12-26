@@ -11,16 +11,16 @@ export default function WelcomeHero({ name = "there" }) {
   const firstName = String(name).split(" ")[0];
 
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-slate-900">
-      <Image src={GALLERY_IMAGES.hero} alt="" className="h-[178px] w-full" fittingType="fill" />
-      <div className="absolute inset-0 bg-gradient-to-r from-teal-600/90 via-teal-600/45 to-transparent" />
-      <div className="absolute inset-0 flex flex-col justify-center p-5">
-        <h1 className="max-w-[70%] font-heading text-[24px] font-bold leading-[1.12] text-white">
+    <section className="relative -mx-4 overflow-hidden bg-slate-900">
+      <Image src={GALLERY_IMAGES.hero} alt="" className="h-[200px] w-full" fittingType="fill" />
+      <div className="absolute inset-0 bg-gradient-to-r from-teal-700/90 via-teal-600/45 to-transparent" />
+      <div className="absolute inset-0 flex flex-col justify-center px-5">
+        <h1 className="max-w-[70%] font-heading text-[26px] font-bold leading-[1.12] text-white">
           {greetingFor(new Date().getHours())},
           <br />
           {firstName}!
         </h1>
-        <p className="mt-2 text-[12px] font-medium text-white/90">Stay active • Eat well • Feel better</p>
+        <p className="mt-2 text-[12px] font-medium text-white">Stay active • Eat well • Feel better</p>
       </div>
     </section>
   );

@@ -8,7 +8,7 @@ export default function CategoryCard({ category }) {
     <Link
       to="/gallery/$categoryId"
       params={{ categoryId: category.id }}
-      className={`relative flex h-[104px] overflow-hidden rounded-2xl bg-gradient-to-br ${category.gradient} p-3 shadow-[0_12px_26px_-20px_rgba(15,23,42,0.9)] transition active:scale-[0.98]`}
+      className={`relative flex h-[96px] overflow-hidden rounded-[18px] bg-gradient-to-br ${category.gradient} p-3 shadow-[0_12px_26px_-20px_rgba(15,23,42,0.9)] transition active:scale-[0.98]`}
     >
       <Image
         src={category.image}
