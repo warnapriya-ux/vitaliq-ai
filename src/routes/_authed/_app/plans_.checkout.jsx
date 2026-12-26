@@ -11,15 +11,16 @@ import EvidenceForm from "@/components/checkout/EvidenceForm";
 import { PLAN_TIERS } from "@/lib/health";
 import { CYCLES, quoteFor } from "@/lib/pricing";
 import { createSubscriptionRequest, getPaymentSettings, submitPaymentEvidence } from "@/lib/payments-fns";
+import { createCardCheckout } from "@/lib/card-fns";
 
 export const Route = createFileRoute("/_authed/_app/plans_/checkout")({
   head: () => ({ meta: [{ title: "VITALIQ AI — Checkout" }] }),
-  validateSearch: (search) => ({ plan: search.plan, cycle: search.cycle }),
+  validateSearch: (search) => ({ plan: search.plan, cycle: search.cycle, session_id: search.session_id }),
   component: CheckoutPage,
 });
 
 function CheckoutPage() {
-  const { plan: planId, cycle: cycleParam } = Route.useSearch();
+  const { plan: planId, cycle: cycleParam, session_id: sessionId } = Route.useSearch();
   const cycle = CYCLES.some((entry) => entry.id === cycleParam) ? cycleParam : "monthly";
 
   const [price, setPrice] = useState(null);
@@ -65,6 +66,30 @@ function CheckoutPage() {
     }
   }
 
+  // Stripe Checkout is a top-level page: open it from the click in a framed
+  // preview, otherwise navigate this tab.
+  async function startCardPayment() {
+    const framed = window.self !== window.top;
+    const tab = framed ? window.open("", "_blank") : null;
+    if (framed && !tab) {
+      toast.error("Allow popups to continue to card checkout.");
+      return;
+    }
+    if (tab) tab.opener = null;
+    setBusy(true);
+    try {
+      const { url } = await createCardCheckout({ data: { plan: planId, cycle } });
+      if (tab) tab.location.replace(url);
+      else window.location.assign(url);
+    } catch (error) {
+      tab?.close();
+      console.error(error);
+      toast.error(error?.message || "Could not start card checkout.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function sendEvidence(evidence) {
     setBusy(true);
     try {
@@ -77,6 +102,27 @@ function CheckoutPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (sessionId) {
+    return (
+      <div className="space-y-4">
+        <SubPageHeader subtitle="Checkout" title="Payment received" to="/plans" />
+        <div className="rounded-3xl bg-white p-6 text-center ring-1 ring-slate-900/5">
+          <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+          <p className="mt-3 font-heading text-[16px] font-bold text-slate-900">Confirming your payment</p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
+            The gateway is confirming this transaction. Your plan activates automatically the moment it is verified.
+          </p>
+          <Link
+            to="/plans"
+            className="mt-4 inline-flex h-11 items-center justify-center rounded-full bg-emerald-500 px-5 text-[13px] font-semibold text-white"
+          >
+            Back to plans
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (loading) {
@@ -141,26 +187,27 @@ function CheckoutPage() {
           <MethodPicker settings={settings} value={method} onChange={setMethod} />
           <button
             type="button"
-            onClick={startPayment}
+            onClick={method === "card" ? startCardPayment : startPayment}
             disabled={busy}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-[13px] font-semibold text-white shadow-sm hover:bg-emerald-600 disabled:opacity-60"
           >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Continue with {method === "lankaqr" ? "LankaQR" : method === "card" ? "card" : "bank transfer"}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            {method === "card"
+              ? "Pay securely by card"
+              : `Continue with ${method === "lankaqr" ? "LankaQR" : "bank transfer"}`}
           </button>
+          {method === "card" && (
+            <p className="px-1 text-[11px] leading-relaxed text-slate-400">
+              You will be taken to the gateway's secure page. Card details are never stored by VITALIQ.
+            </p>
+          )}
         </>
       )}
 
       {step === "pay" && (
         <>
           <PaymentDetails method={method} settings={settings} reference={request.reference} />
-          {method === "card" ? (
-            <p className="rounded-2xl bg-amber-50 p-4 text-[12px] leading-relaxed text-amber-800 ring-1 ring-amber-200">
-              Card payments are being set up. Please use bank transfer or LankaQR, or come back once the gateway is
-              live.
-            </p>
-          ) : (
-            <EvidenceForm request={request} onSubmit={sendEvidence} busy={busy} />
-          )}
+          <EvidenceForm request={request} onSubmit={sendEvidence} busy={busy} />
         </>
       )}
     </div>
