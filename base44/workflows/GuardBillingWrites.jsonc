@@ -1,0 +1,39 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "guard_billing_writes",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "decide": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": "${ ((.trigger.data.service_role // false) == true) or ((.trigger.app_user.role // \"\") == \"admin\") or ((.trigger.data.entity_name == \"Subscription\") and (((.trigger.data.proposed.status // \"\") == \"pending\") or (((.trigger.data.proposed.plan // \"\") == \"free\") and ((.trigger.data.proposed.status // \"\") == \"active\") and ((.trigger.data.proposed.amount // -1) == 0)))) or (((.trigger.data.entity_name == \"ProfessionalPayment\") or (.trigger.data.entity_name == \"Payment\")) and ((.trigger.data.proposed.status // \"\") == \"pending\")) }",
+              "reason": "Plan and payment changes are confirmed by the VITALIQ team once payment is verified."
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check billing write",
+            "description": "Members may only request a plan or a pending payment"
+          }
+        }
+      }
+    ]
+  },
+  "name": "Guard billing writes",
+  "trigger": {
+    "condition": "${ (.trigger.data.entity_name // \"\") | IN(\"Subscription\", \"ProfessionalPayment\", \"Payment\") }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "entity_before_write"
+    }
+  },
+  "description": "Stops a member from granting themselves a paid plan or writing a settled payment record. Admins and system writes pass through."
+}

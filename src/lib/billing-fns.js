@@ -1,0 +1,66 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+import { PLAN_TIERS, todayISO } from "@/lib/health";
+import { addMonthsISO, amountFor, monthsFor } from "@/lib/pricing";
+
+// Plans and payments are priced and set on the server. The browser sends only
+// which plan and cycle it wants; the amount comes from the catalogue the super
+// admin maintains, and a paid plan always starts as pending until the team
+// confirms payment.
+export const requestSubscription = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      plan: z.enum(["free", "basic", "premium", "professional", "family"]),
+      cycle: z.enum(["monthly", "quarterly", "annual"]),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const visitor = context.getBase44();
+    const service = visitor.asServiceRole;
+
+    const pricePage = await service.entities.PlanPrice.filter({ plan: data.plan }, { limit: 1 });
+    const price = pricePage.items?.[0] ?? null;
+    const tier = PLAN_TIERS.find((entry) => entry.id === data.plan) ?? null;
+    const isFree = data.plan === "free";
+
+    const payload = {
+      user_name: context.user.full_name,
+      user_email: context.user.email,
+      plan: data.plan,
+      status: isFree ? "active" : "pending",
+      billing_cycle: data.cycle,
+      amount: isFree ? 0 : amountFor(price, tier, data.cycle),
+      currency: price?.currency || "USD",
+      started_on: todayISO(),
+      renews_on: addMonthsISO(monthsFor(data.cycle)),
+      auto_renew: !isFree,
+    };
+
+    const existing = await service.entities.Subscription.filter(
+      { user_email: context.user.email },
+      { sort: "-created_date", limit: 1 },
+    );
+    const current = existing.items?.[0];
+    if (current) return service.entities.Subscription.update(current.id, payload);
+    // Created through the member's own client so the record belongs to them.
+    return visitor.entities.Subscription.create(payload);
+  });
+
+// The member's own subscription, with a lapsed renewal closed out server-side.
+export const syncMySubscription = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const page = await service.entities.Subscription.filter(
+      { user_email: context.user.email },
+      { sort: "-created_date", limit: 1 },
+    );
+    const subscription = page.items?.[0] ?? null;
+    if (!subscription) return null;
+    if (subscription.status === "active" && subscription.renews_on && subscription.renews_on < todayISO()) {
+      return service.entities.Subscription.update(subscription.id, { status: "expired", auto_renew: false });
+    }
+    return subscription;
+  });
