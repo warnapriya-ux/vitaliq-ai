@@ -84,7 +84,9 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
         const secret = secrets.get("STRIPE_WEBHOOK_SECRET");
 
         if (!(await verifyStripeSignature(payload, signature, secret))) {
-          return Response.json({ error: "Invalid signature" }, { status: 400 });
+          const reason = !secret ? "missing signing secret" : !signature ? "missing signature header" : "signature mismatch";
+          console.error("stripe webhook rejected:", reason, "bytes", payload.length);
+          return Response.json({ error: "Invalid signature", reason }, { status: 400 });
         }
 
         let event;
