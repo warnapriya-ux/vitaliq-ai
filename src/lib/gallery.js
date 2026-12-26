@@ -1,4 +1,4 @@
-import { CircleDot, Dumbbell, Flame, Flower2, Footprints, Home, Layers, Repeat, Target, Zap } from "lucide-react";
+import { Accessibility, BicepsFlexed, CircleDot, Dumbbell, Flower2, Footprints, Grid2x2, Home, PersonStanding, Repeat } from "lucide-react";
 import { CATEGORY_LABEL, EQUIPMENT_SHORT, EXERCISES } from "@/lib/exerciseCatalog";
 import { GALLERY_IMAGES } from "@/lib/galleryImages";
 
@@ -11,7 +11,7 @@ export const GALLERY_CATEGORIES = [
     muscles: "Full body · Heart & lungs",
     image: GALLERY_IMAGES.cardio,
     gradient: "from-violet-500 to-fuchsia-500",
-    icon: Flame,
+    icon: PersonStanding,
     match: (exercise) => exercise.cat === "cardio",
   },
   {
@@ -29,7 +29,7 @@ export const GALLERY_CATEGORIES = [
     muscles: "Lats · Mid back · Biceps",
     image: GALLERY_IMAGES.back,
     gradient: "from-teal-600 to-emerald-500",
-    icon: Layers,
+    icon: Accessibility,
     match: (exercise) => exercise.cat === "back",
   },
   {
@@ -37,8 +37,8 @@ export const GALLERY_CATEGORIES = [
     label: "Arms & Shoulders",
     muscles: "Shoulders · Biceps · Triceps",
     image: GALLERY_IMAGES.arms,
-    gradient: "from-orange-500 to-amber-400",
-    icon: Zap,
+    gradient: "from-orange-500 to-orange-400",
+    icon: BicepsFlexed,
     match: (exercise) => exercise.cat === "arms",
   },
   {
@@ -46,7 +46,7 @@ export const GALLERY_CATEGORIES = [
     label: "Legs & Thighs",
     muscles: "Quads · Hamstrings · Calves",
     image: GALLERY_IMAGES.legs,
-    gradient: "from-green-600 to-lime-500",
+    gradient: "from-green-600 to-green-400",
     icon: Footprints,
     match: (exercise) => exercise.cat === "legs",
   },
@@ -55,7 +55,7 @@ export const GALLERY_CATEGORIES = [
     label: "Glutes",
     muscles: "Glutes · Hamstrings · Core",
     image: GALLERY_IMAGES.glutes,
-    gradient: "from-pink-500 to-rose-400",
+    gradient: "from-pink-500 to-pink-400",
     icon: CircleDot,
     match: (exercise) => exercise.cat === "glutes",
   },
@@ -65,7 +65,7 @@ export const GALLERY_CATEGORIES = [
     muscles: "Abs · Obliques · Lower back",
     image: GALLERY_IMAGES.core,
     gradient: "from-purple-700 to-violet-500",
-    icon: Target,
+    icon: Grid2x2,
     match: (exercise) => exercise.cat === "core",
   },
   {
@@ -73,7 +73,7 @@ export const GALLERY_CATEGORIES = [
     label: "Yoga & Flexibility",
     muscles: "Mobility · Balance · Breathing",
     image: GALLERY_IMAGES.yoga,
-    gradient: "from-sky-600 to-cyan-400",
+    gradient: "from-blue-600 to-blue-400",
     icon: Flower2,
     match: (exercise) => exercise.cat === "yoga",
   },

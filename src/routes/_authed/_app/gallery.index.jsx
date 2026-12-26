@@ -69,7 +69,7 @@ function GalleryScreen() {
 
       <section className="relative flex overflow-hidden rounded-[24px] bg-gradient-to-r from-teal-600 via-teal-500 to-emerald-400 shadow-[0_18px_36px_-26px_rgba(13,148,136,0.9)]">
         <Image
-          src={GALLERY_IMAGES.banner}
+          src={GALLERY_IMAGES.galleryHero}
           alt=""
           className="pointer-events-none absolute inset-y-0 right-0 h-full w-[52%] [mask-image:linear-gradient(to_left,black_60%,transparent)]"
           fittingType="fill"

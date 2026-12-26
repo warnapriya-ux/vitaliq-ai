@@ -16,10 +16,10 @@ export default function HomeTopBar({ name = "" }) {
       <button
         type="button"
         aria-label="Notifications"
-        className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition active:scale-95"
+        className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-900 transition active:scale-95"
       >
-        <Bell className="h-4 w-4" />
-        <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+        <Bell className="h-5 w-5" />
+        <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500" />
       </button>
       <Link
         to="/profile"
