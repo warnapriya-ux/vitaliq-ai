@@ -48,6 +48,20 @@ export const requestSubscription = createServerFn({ method: "POST" })
     return visitor.entities.Subscription.create(payload);
   });
 
+// A member can stop their renewal; the plan stays active until the paid period ends.
+export const cancelMySubscription = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const page = await service.entities.Subscription.filter(
+      { user_email: context.user.email },
+      { sort: "-created_date", limit: 1 },
+    );
+    const current = page.items?.[0];
+    if (!current) return null;
+    return service.entities.Subscription.update(current.id, { auto_renew: false });
+  });
+
 // The member's own subscription, with a lapsed renewal closed out server-side.
 export const syncMySubscription = createServerFn({ method: "GET" })
   .middleware([requireUser])

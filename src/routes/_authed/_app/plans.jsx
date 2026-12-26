@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import { useVitaliq } from "@/hooks/useVitaliq";
-import { requestSubscription } from "@/lib/billing-fns";
+import { cancelMySubscription, requestSubscription } from "@/lib/billing-fns";
 import { PLAN_TIERS, formatDate } from "@/lib/health";
 import { CYCLES, amountFor, cycleNoun, perMonth } from "@/lib/pricing";
 
@@ -20,16 +20,40 @@ function money(amount, currency = "USD") {
 }
 
 function PlansPage() {
-  const { subscription, reload } = useVitaliq();
+  const { subscription, user, reload } = useVitaliq();
   const [prices, setPrices] = useState({});
+  const [payments, setPayments] = useState([]);
   const [cycle, setCycle] = useState("monthly");
   const [busy, setBusy] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   useEffect(() => {
     base44.entities.PlanPrice.list({ limit: 50 })
       .then((page) => setPrices(Object.fromEntries((page.items ?? []).map((row) => [row.plan, row]))))
       .catch((error) => console.error(error));
   }, []);
+
+  useEffect(() => {
+    base44.entities.Payment.filter({ user_email: user?.email }, { sort: "-paid_on", limit: 6 })
+      .then((page) => setPayments(page.items ?? []))
+      .catch((error) => console.error(error));
+  }, [user?.email]);
+
+  async function cancelRenewal() {
+    setCancelling(true);
+    try {
+      await cancelMySubscription();
+      await reload();
+      setConfirmingCancel(false);
+      toast.success("Renewal cancelled. Your plan stays active until the period ends.");
+    } catch (error) {
+      console.error(error);
+      toast.error("Could not cancel the renewal.");
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   async function request(tier) {
     setBusy(tier.id);
@@ -91,6 +115,46 @@ function PlansPage() {
                 ? `Request sent on ${subscription.billing_cycle} billing · awaiting payment confirmation`
                 : `Previous plan ${subscription.plan} is ${subscription.status}`}
             </p>
+          )}
+
+          {subscription.status === "active" && subscription.plan !== "free" && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] text-slate-500">
+                {money(subscription.amount, subscription.currency)} · {cycleNoun(subscription.billing_cycle)} ·{" "}
+                {subscription.auto_renew === false ? "auto-renew off" : "auto-renew on"}
+              </p>
+              {subscription.auto_renew === false ? (
+                <span className="text-[11px] font-semibold text-slate-400">
+                  Ends {formatDate(subscription.renews_on)}
+                </span>
+              ) : confirmingCancel ? (
+                <span className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={cancelRenewal}
+                    disabled={cancelling}
+                    className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-semibold text-white disabled:opacity-60"
+                  >
+                    {cancelling ? "Cancelling…" : "Confirm"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingCancel(false)}
+                    className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200"
+                  >
+                    Keep
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingCancel(true)}
+                  className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200"
+                >
+                  Cancel renewal
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -166,6 +230,45 @@ function PlansPage() {
           );
         })}
       </div>
+
+      {payments.length > 0 && (
+        <section>
+          <h2 className="mb-2 font-heading text-[15px] font-bold text-slate-900">Billing history</h2>
+          <div className="space-y-1.5">
+            {payments.map((payment) => (
+              <div
+                key={payment.id}
+                className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-slate-900/5"
+              >
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-semibold capitalize text-slate-900">{payment.plan} plan</p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    {formatDate(payment.paid_on)}
+                    {payment.method ? ` · ${payment.method}` : ""}
+                    {payment.reference ? ` · ${payment.reference}` : ""}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-[12.5px] font-semibold text-slate-900">
+                    {money(payment.amount, payment.currency)}
+                  </p>
+                  <p
+                    className={`text-[10.5px] font-semibold capitalize ${
+                      payment.status === "paid"
+                        ? "text-emerald-600"
+                        : payment.status === "refunded"
+                          ? "text-slate-400"
+                          : "text-orange-600"
+                    }`}
+                  >
+                    {payment.status}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="px-1 text-[11px] leading-relaxed text-slate-400">
         Requests are confirmed by the VITALIQ team once payment is verified, and your plan then runs for the chosen
