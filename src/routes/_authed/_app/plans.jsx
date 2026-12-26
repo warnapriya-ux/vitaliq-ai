@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import SubPageHeader from "@/components/vitaliq/SubPageHeader";
 import { useVitaliq } from "@/hooks/useVitaliq";
-import { PLAN_TIERS, formatDate, todayISO } from "@/lib/health";
-import { CYCLES, addMonthsISO, amountFor, cycleNoun, monthsFor, perMonth } from "@/lib/pricing";
+import { requestSubscription } from "@/lib/billing-fns";
+import { PLAN_TIERS, formatDate } from "@/lib/health";
+import { CYCLES, amountFor, cycleNoun, perMonth } from "@/lib/pricing";
 
 export const Route = createFileRoute("/_authed/_app/plans")({
   head: () => ({ meta: [{ title: "VITALIQ AI — Subscription plans" }] }),
@@ -19,7 +20,7 @@ function money(amount, currency = "USD") {
 }
 
 function PlansPage() {
-  const { subscription, user, reload } = useVitaliq();
+  const { subscription, reload } = useVitaliq();
   const [prices, setPrices] = useState({});
   const [cycle, setCycle] = useState("monthly");
   const [busy, setBusy] = useState("");
@@ -31,25 +32,10 @@ function PlansPage() {
   }, []);
 
   async function request(tier) {
-    const amount = amountFor(prices[tier.id], tier, cycle);
     setBusy(tier.id);
     try {
-      const existing = await base44.entities.Subscription.filter({ user_email: user?.email }, { limit: 1 });
       const isFree = tier.id === "free";
-      const payload = {
-        user_name: user?.full_name,
-        user_email: user?.email,
-        plan: tier.id,
-        status: isFree ? "active" : "pending",
-        billing_cycle: cycle,
-        amount,
-        currency: prices[tier.id]?.currency || "USD",
-        started_on: todayISO(),
-        renews_on: addMonthsISO(monthsFor(cycle)),
-        auto_renew: !isFree,
-      };
-      if (existing.items?.length) await base44.entities.Subscription.update(existing.items[0].id, payload);
-      else await base44.entities.Subscription.create(payload);
+      await requestSubscription({ data: { plan: tier.id, cycle } });
       await reload();
       toast.success(
         isFree

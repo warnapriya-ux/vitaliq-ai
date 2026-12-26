@@ -107,23 +107,19 @@ export async function ensureStarterData(user) {
     },
   ]);
 
+  // A new member starts on the free plan. Paid plans and payment records are
+  // created only after the team confirms a real payment.
   await base44.entities.Subscription.create({
     user_name: user?.full_name || name,
     user_email: user?.email,
-    plan: "premium",
+    plan: "free",
     status: "active",
     billing_cycle: "monthly",
-    amount: 19,
+    amount: 0,
     currency: "USD",
-    started_on: shiftISO(-20),
-    renews_on: shiftISO(10),
-    auto_renew: true,
+    started_on: todayISO(),
+    auto_renew: false,
   });
-
-  await base44.entities.Payment.bulkCreate([
-    { user_name: user?.full_name || name, user_email: user?.email, plan: "premium", amount: 19, currency: "USD", status: "paid", method: "Card", paid_on: shiftISO(-20), reference: "VQ-2481" },
-    { user_name: user?.full_name || name, user_email: user?.email, plan: "premium", amount: 19, currency: "USD", status: "paid", method: "Card", paid_on: shiftISO(-50), reference: "VQ-1926" },
-  ]);
 
   return profile;
 }

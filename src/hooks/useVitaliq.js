@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { todayISO } from "@/lib/health";
+import { syncMySubscription } from "@/lib/billing-fns";
 import { ensureStarterData, seedPlatformDemo } from "@/lib/starterData";
 
 const EMPTY = {
@@ -50,7 +51,7 @@ export function useVitaliq() {
       }
       const profile = ownProfile.items?.[0] ?? null;
 
-      const [todayPage, dietPage, workoutPage, subPage, measurePage, logsPage] = await Promise.all([
+      const [todayPage, dietPage, workoutPage, subscription, measurePage, logsPage] = await Promise.all([
         profile
           ? base44.entities.DailyLog.filter({ profile_id: profile.id, log_date: todayISO() }, { limit: 1 })
           : Promise.resolve({ items: [] }),
@@ -60,7 +61,7 @@ export function useVitaliq() {
         profile
           ? base44.entities.Plan.filter({ client_id: currentUser.id, kind: "workout" }, { sort: "-created_date", limit: 1 })
           : Promise.resolve({ items: [] }),
-        base44.entities.Subscription.filter({ user_email: currentUser.email }, { sort: "-created_date", limit: 1 }),
+        syncMySubscription(),
         profile
           ? base44.entities.Measurement.filter({ profile_id: profile.id }, { sort: "measured_on", limit: 60 })
           : Promise.resolve({ items: [] }),
@@ -68,14 +69,6 @@ export function useVitaliq() {
           ? base44.entities.DailyLog.filter({ profile_id: profile.id }, { sort: "-log_date", limit: 14 })
           : Promise.resolve({ items: [] }),
       ]);
-
-      let subscription = subPage.items?.[0] ?? null;
-      if (subscription?.status === "active" && subscription.renews_on && subscription.renews_on < todayISO()) {
-        subscription = await base44.entities.Subscription.update(subscription.id, {
-          status: "expired",
-          auto_renew: false,
-        });
-      }
 
       setState({
         loading: false,
